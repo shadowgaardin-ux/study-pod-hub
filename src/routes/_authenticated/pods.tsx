@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 
+import { DiscoverTab } from "@/components/pods/discover-tab";
 import { PodCard } from "@/components/pods/pod-card";
 import { CreatePodDialog, JoinPodDialog } from "@/components/pods/pod-dialogs";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,10 @@ function PodsPage() {
         }
       />
 
+      <DiscoverTab suggestionsOnly />
+
+      <section className="space-y-4 pt-2">
+        <div><h2 className="text-xl font-semibold">Your Study Pods</h2><p className="mt-1 text-sm text-muted-foreground">Jump back into your course communities.</p></div>
       {pods.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
@@ -70,6 +75,7 @@ function PodsPage() {
           action={<Button onClick={() => setCreateOpen(true)}><Plus className="size-4" /> Create your first pod</Button>}
         />
       )}
+      </section>
 
       <CreatePodDialog open={createOpen} onOpenChange={setCreateOpen} userId={user?.id} />
       <JoinPodDialog open={joinOpen} onOpenChange={setJoinOpen} />

@@ -1,20 +1,15 @@
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, Compass, FileAudio, FileText, Library, Plus, Sparkles, Users } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, FileAudio, FileText, Library, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AiAssistant } from "@/components/ai/ai-assistant";
 import { AudioHub } from "@/components/dashboard/audio-hub";
 import { PersonalLibrary } from "@/components/dashboard/personal-library";
-import { NoteViewer } from "@/components/notes/note-viewer";
-import { DiscoverTab } from "@/components/pods/discover-tab";
-import { PodCard } from "@/components/pods/pod-card";
-import { CreatePodDialog, JoinPodDialog } from "@/components/pods/pod-dialogs";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
+import { NoteViewer } from "@/components/notes/note-viewer";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/hooks/use-auth";
-import { usePersonalNotes } from "@/lib/library";
+import { usePersonalCards, usePersonalNotes } from "@/lib/library";
 import { usePods } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -33,63 +28,61 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function DashboardPage() {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const pods = usePods(user?.id);
   const personalNotes = usePersonalNotes(user?.id);
-  const navigate = useNavigate();
+  const personalCards = usePersonalCards(user?.id);
   const hash = useRouterState({ select: (state) => state.location.hash });
   const libraryOpen = hash === "library";
-  const [createOpen, setCreateOpen] = useState(false);
-  const [joinOpen, setJoinOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("library");
   const [viewingId, setViewingId] = useState<string | null>(null);
   const firstName = profile?.full_name?.split(" ")[0] || "there";
   const latestNote = personalNotes.data?.[0];
+  const notes = personalNotes.data ?? [];
+  const transcribed = notes.filter((note) => Boolean(note.transcript?.trim())).length;
+  const transcriptProgress = notes.length ? Math.round((transcribed / notes.length) * 100) : 0;
+
+  useEffect(() => {
+    if (profile && !profile.study_profile_completed && !profile.study_profile_skipped) {
+      void navigate({ to: "/onboard/profile", replace: true });
+    }
+  }, [profile, navigate]);
 
   return (
     <div className="mx-auto min-w-0 max-w-4xl">
-      {/* Keep capture mounted when switching to the library so recordings are not interrupted. */}
+      {/* Keep capture mounted while the library is open so recording is never interrupted. */}
       <div hidden={libraryOpen}>
         <section className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <p className="mb-3 text-xs text-muted-foreground sm:mb-5">Welcome back, {firstName}</p>
+          <p className="mb-3 text-sm text-muted-foreground">Welcome back, {firstName}</p>
           <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase text-brand-sky"><Sparkles className="size-3.5" />Your AI study space</p>
-          <h1 data-tour="dashboard-hero" className="text-3xl leading-tight font-bold sm:text-4xl">Study Notes</h1>
-          <p className="mt-3 text-lg font-medium text-foreground">Less note-taking. More understanding.</p>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">Record your lectures and turn them into transcripts, summaries, bullet points, flashcards and quizzes with AI.</p>
-          <div id="recording" className="mt-2 w-full scroll-mt-28">
-            <AudioHub pods={pods.data} userId={user?.id} focus />
+          <h1 data-tour="dashboard-hero" className="text-3xl leading-tight font-bold sm:text-4xl">Make this lecture <span className="text-gradient">count.</span></h1>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">Record once, then turn your lecture into a transcript, clear notes, flashcards and quizzes.</p>
+          <div id="recording" className="mt-2 w-full scroll-mt-28"><AudioHub pods={pods.data} userId={user?.id} focus /></div>
+          <div id="assistant" className="mt-4 flex justify-center"><span data-tour="dashboard-assistant"><AiAssistant inline compact /></span></div>
+        </section>
+
+        <section className="mx-auto mt-7 max-w-2xl rounded-2xl border border-border/60 bg-card/55 p-4 shadow-card sm:p-5" aria-label="Continue studying">
+          <div className="flex items-center justify-between gap-3">
+            <div><p className="text-xs font-semibold uppercase text-brand-sky">Continue studying</p><p className="mt-1 text-xs text-muted-foreground">A quick way back into your latest work.</p></div>
+            <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">{notes.length} lecture{notes.length === 1 ? "" : "s"}</span>
           </div>
-          <div id="assistant" className="mt-3 flex flex-wrap items-center justify-center gap-1 sm:gap-4">
-            <span data-tour="dashboard-assistant" className="inline-flex"><AiAssistant inline compact /></span>
-            <Button data-tour="dashboard-library" variant="ghost" className="text-sm text-muted-foreground" onClick={() => void navigate({ to: "/dashboard", hash: "library" })}><Library className="size-4 text-brand-sky" />My Library</Button>
-            <Button data-tour="dashboard-pods" variant="ghost" className="text-sm text-muted-foreground" onClick={() => setJoinOpen(true)}><Users className="size-4 text-brand-amber" />Join a pod</Button>
+          {latestNote ? (
+            <Button variant="ghost" className="mt-3 h-auto w-full justify-start gap-3 rounded-xl bg-secondary/55 px-3 py-3 text-left hover:bg-secondary" onClick={() => setViewingId(latestNote.id)}>
+              <span className="icon-chip size-10">{latestNote.audio_url ? <FileAudio className="size-4" /> : <FileText className="size-4" />}</span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{latestNote.title}</span><span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{[latestNote.semester, latestNote.course].filter(Boolean).join(" · ") || "Unorganized"} · {new Date(latestNote.created_at).toLocaleDateString()}</span></span>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+            </Button>
+          ) : <p className="mt-3 rounded-xl bg-secondary/45 p-4 text-sm text-muted-foreground">Your first saved lecture will appear here, ready for notes and practice.</p>}
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><div className="mb-2 flex justify-between text-xs"><span className="text-muted-foreground">Lectures transcribed</span><span className="font-medium">{transcribed}/{notes.length}</span></div><Progress value={transcriptProgress} aria-label="Lecture transcription progress" /></div>
+            <div><div className="mb-2 flex justify-between text-xs"><span className="text-muted-foreground">Personal flashcards</span><span className="font-medium">{personalCards.data?.length ?? 0}</span></div><Progress value={Math.min(100, (personalCards.data?.length ?? 0) * 10)} aria-label="Flashcard collection progress" /></div>
           </div>
         </section>
-        {latestNote && <section className="mx-auto mt-5 max-w-xl border-t border-border pt-3">
-          <Button variant="ghost" className="h-auto w-full justify-start gap-3 px-2 py-2 text-left" onClick={() => setViewingId(latestNote.id)}>
-            {latestNote.audio_url ? <FileAudio className="size-4 shrink-0 text-brand-sky" /> : <FileText className="size-4 shrink-0 text-ai" />}
-            <span className="min-w-0 flex-1"><span className="block text-xs font-normal text-muted-foreground">Pick up where you left off</span><span className="block truncate text-sm">{latestNote.title}</span></span>
-            <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-          </Button>
-        </section>}
       </div>
+
       {libraryOpen && <section className="space-y-6">
-        <PageHeader icon={Library} eyebrow="Your study space" title="My Library" description="Private recordings and notes, your pods and public pods to discover." actions={<Button variant="outline" onClick={() => void navigate({ to: "/dashboard", hash: "" })}>Back to dashboard <ArrowRight className="size-4" /></Button>} />
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6" id="dashboard-tabs">
-          <TabsList className="grid h-auto w-full grid-cols-3 sm:max-w-md">
-            <TabsTrigger value="library">My Library</TabsTrigger>
-            <TabsTrigger value="active">Study Pods</TabsTrigger>
-            <TabsTrigger value="discover">Discover</TabsTrigger>
-          </TabsList>
-          <TabsContent value="library"><PersonalLibrary userId={user?.id} pods={pods.data} /></TabsContent>
-          <TabsContent value="active" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Your study pods</h2><Button onClick={() => setCreateOpen(true)} variant="outline" size="sm"><Plus className="size-4" />Create pod</Button></div>
-            {pods.isLoading ? <Skeleton className="h-32" /> : pods.data?.length ? <div className="grid gap-4 sm:grid-cols-2">{pods.data.map((pod) => <PodCard key={pod.id} pod={pod} />)}</div> : <EmptyState icon={Compass} title="No pods yet" description="Create one for your course, or join with an invite code from a classmate." />}
-          </TabsContent>
-          <TabsContent value="discover"><DiscoverTab /></TabsContent>
-        </Tabs>
+        <PageHeader icon={Library} eyebrow="Your study space" title="My Library" description="Find every lecture quickly, organized by semester and course." />
+        <PersonalLibrary userId={user?.id} pods={pods.data} />
       </section>}
-      <CreatePodDialog open={createOpen} onOpenChange={setCreateOpen} userId={user?.id} />
-      <JoinPodDialog open={joinOpen} onOpenChange={setJoinOpen} />
       <NoteViewer note={personalNotes.data?.find((note) => note.id === viewingId) ?? null} userId={user?.id} onOpenChange={(open) => !open && setViewingId(null)} />
     </div>
   );

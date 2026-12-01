@@ -1,37 +1,61 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
-type Theme = "light" | "dark";
-
+export type Theme = "soft" | "light" | "dark";
 const STORAGE_KEY = "study-notes-theme";
+const MOTION_KEY = "study-notes-reduced-motion";
 
-const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void }>({
-  theme: "dark",
+interface ThemeContextValue {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  toggleTheme: () => void;
+  reducedMotion: boolean;
+  setReducedMotion: (reduced: boolean) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
+  theme: "soft",
+  setTheme: () => {},
   toggleTheme: () => {},
+  reducedMotion: false,
+  setReducedMotion: () => {},
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("soft");
+  const [reducedMotion, setReducedMotionState] = useState(false);
 
-  // Read persisted preference after hydration to avoid an SSR mismatch.
   useEffect(() => {
-    // Dark is the signature look; a saved choice from the toggle always wins.
-    const stored = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
-    setTheme(stored === "light" ? "light" : "dark");
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "light" || stored === "dark" || stored === "soft") setThemeState(stored);
+    setReducedMotionState(window.localStorage.getItem(MOTION_KEY) === "true");
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.classList.toggle("soft", theme === "soft");
+    document.documentElement.style.colorScheme = theme === "dark" ? "dark" : "light";
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((current) => {
-      const next: Theme = current === "dark" ? "light" : "dark";
-      window.localStorage.setItem(STORAGE_KEY, next);
-      return next;
-    });
+  useEffect(() => {
+    document.documentElement.classList.toggle("reduce-motion", reducedMotion);
+  }, [reducedMotion]);
+
+  const setTheme = useCallback((next: Theme) => {
+    window.localStorage.setItem(STORAGE_KEY, next);
+    setThemeState(next);
   }, []);
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+  const toggleTheme = useCallback(() => {
+    const next: Theme = theme === "soft" ? "light" : theme === "light" ? "dark" : "soft";
+    setTheme(next);
+  }, [theme, setTheme]);
+
+  const setReducedMotion = useCallback((reduced: boolean) => {
+    window.localStorage.setItem(MOTION_KEY, String(reduced));
+    setReducedMotionState(reduced);
+  }, []);
+
+  return <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, reducedMotion, setReducedMotion }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

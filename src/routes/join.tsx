@@ -89,9 +89,6 @@ function JoinPage() {
               >
                 {busy ? "Joining…" : "Join pod"}
               </Button>
-              <Button asChild variant="ghost" className="w-full">
-                <Link to="/dashboard">Back to dashboard</Link>
-              </Button>
             </>
           ) : (
             <Button asChild className="w-full">

@@ -12,6 +12,13 @@ export interface Profile {
   tier: Tier;
   tier_expires_at: string | null;
   created_at: string;
+  department: string | null;
+  program: string | null;
+  study_level: string | null;
+  interests: string[];
+  study_profile_completed: boolean;
+  study_profile_skipped: boolean;
+  notification_preferences: unknown;
 }
 
 interface AuthContextValue {

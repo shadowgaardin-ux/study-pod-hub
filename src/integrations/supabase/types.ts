@@ -560,24 +560,45 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          department: string | null
           full_name: string
           id: string
+          interests: string[]
+          notification_preferences: Json
+          program: string | null
+          study_level: string | null
+          study_profile_completed: boolean
+          study_profile_skipped: boolean
           tier: string
           tier_expires_at: string | null
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          department?: string | null
           full_name?: string
           id: string
+          interests?: string[]
+          notification_preferences?: Json
+          program?: string | null
+          study_level?: string | null
+          study_profile_completed?: boolean
+          study_profile_skipped?: boolean
           tier?: string
           tier_expires_at?: string | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
+          department?: string | null
           full_name?: string
           id?: string
+          interests?: string[]
+          notification_preferences?: Json
+          program?: string | null
+          study_level?: string | null
+          study_profile_completed?: boolean
+          study_profile_skipped?: boolean
           tier?: string
           tier_expires_at?: string | null
         }

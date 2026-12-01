@@ -64,6 +64,13 @@
       "when": 1795845671965,
       "tag": "0008_note_sharing_and_scoped_study",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796087249553,
+      "tag": "0009_add_study_profile_preferences",
+      "breakpoints": true
     }
   ]
 }

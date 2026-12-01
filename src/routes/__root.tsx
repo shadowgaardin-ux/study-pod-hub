@@ -108,12 +108,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-// Applies a saved light-mode choice before paint so dark-by-default never flashes.
-const THEME_BOOT = `try{if(localStorage.getItem("study-notes-theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
+// Apply saved appearance and motion choices before paint; Soft Colour is the default.
+const THEME_BOOT = `try{const t=localStorage.getItem("study-notes-theme")||"soft";document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.classList.toggle("soft",t==="soft");document.documentElement.classList.toggle("reduce-motion",localStorage.getItem("study-notes-reduced-motion")==="true")}catch(e){}`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="soft" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <HeadContent />

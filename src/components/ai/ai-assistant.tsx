@@ -85,7 +85,7 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
 
   return (
     <>
-      {compact ? <Button variant="ghost" onClick={() => setOpen(true)} className="gap-2 text-sm text-muted-foreground" aria-label="Open AI assistant"><Sparkles className="size-4 text-ai" />AI Assistant</Button> : inline ? (
+      {compact ? <Button variant="outline" size="lg" onClick={() => setOpen(true)} className="glow-ring h-12 gap-2 rounded-full border-primary/25 bg-card/80 px-6 text-sm font-semibold text-foreground shadow-glow" aria-label="Open AI assistant"><Sparkles className="size-5 text-ai" />Ask AI Assistant</Button> : inline ? (
         <section className="space-y-5 border-y border-brand-purple/20 bg-accent/30 px-5 py-6">
           <span className="grid size-11 place-items-center rounded-lg border border-brand-purple/25 bg-brand-purple/10 text-ai"><Sparkles className="size-5" /></span>
           <h2 className="text-lg font-semibold">

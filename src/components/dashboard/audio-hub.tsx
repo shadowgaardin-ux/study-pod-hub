@@ -405,8 +405,8 @@ export function AudioHub({
         {focus && <AiAudioVisual recording={recording} />}
         <div className="flex flex-col gap-5">
           <details className="order-2 min-w-0 grow space-y-4 text-left">
-            <summary className="mx-auto w-fit cursor-pointer text-xs text-muted-foreground transition-colors hover:text-foreground">
-              Recording settings
+            <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-border/70 bg-card/70 px-5 text-sm font-medium text-muted-foreground shadow-sm transition-all hover:border-primary/30 hover:bg-accent hover:text-foreground">
+              <ChevronDown className="size-4" /> Recording settings
             </summary>
             <div className="flex items-center gap-2">
               <span className={`icon-chip relative size-10 ${recording ? "mic-pulse" : ""}`}>

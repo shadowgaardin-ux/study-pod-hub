@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Check, FileText, Layers, Link2, MessageCircle, Pin, Sparkles, Users } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { BookOpen, Check, FileText, Layers, Link2, MessageCircle, Pin, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { HistoryBackButton } from "@/components/layout/history-back-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ function PodWorkspacePage() {
         <Users className="mx-auto mb-4 size-10 text-muted-foreground" />
         <h1 className="display mb-2 text-2xl font-semibold">Pod unavailable</h1>
         <p className="text-muted-foreground">This pod doesn't exist or you're not a member.</p>
-        <Button asChild variant="outline" className="mt-4"><Link to="/dashboard"><ArrowLeft className="size-4" /> Back to dashboard</Link></Button>
+        <div className="mt-4 flex justify-center"><HistoryBackButton /></div>
       </div>
     );
   }
@@ -71,9 +72,7 @@ function PodWorkspacePage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
-        <Link to="/dashboard"><ArrowLeft className="size-4" /> Dashboard</Link>
-      </Button>
+      <HistoryBackButton />
       <header className="rise-in relative flex flex-wrap items-start justify-between gap-6 overflow-hidden rounded-2xl border border-border bg-card bg-gradient-surface p-5 shadow-card sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-primary/15 blur-3xl" />
         <div className="relative flex min-w-0 flex-1 items-start gap-4">
