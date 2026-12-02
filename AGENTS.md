@@ -25,3 +25,4 @@
 - Onboarding tour state lives in the signed-in user's auth metadata (cross-device) with a per-user localStorage cache; tour targets use `data-tour` attributes with visible-element fallbacks so the sidebar-less mobile layout still works.
 - Render the shared brand component with the approved emblem and a text wordmark so the displayed app name stays consistent across navigation and public screens.
 - Keep recording/upload actions in AudioHub; advance processing status only after storage upload and note insertion succeed, and reuse the existing transcription function and NoteViewer for results.
+- Share quiz progress presentation through PracticeProgress and define companion/appearance/motion styles in the global token stylesheet so lecture and pod practice remain consistent without changing study handlers.

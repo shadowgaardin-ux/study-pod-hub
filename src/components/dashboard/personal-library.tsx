@@ -78,10 +78,10 @@ export function PersonalLibrary({ userId, pods }: { userId: string | undefined; 
     return (
       <article key={note.id} className="group relative flex flex-col gap-3 rounded-2xl bg-card/65 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-card hover:shadow-lift sm:flex-row sm:items-center">
         <Button variant="ghost" size="icon" aria-label={favorite ? `Unpin ${note.title}` : `Pin ${note.title}`} onClick={() => toggleFavorite(note)} className={favorite ? "absolute z-10 text-brand-amber sm:relative" : "absolute z-10 text-muted-foreground sm:relative"}><Star className={favorite ? "size-4 fill-current" : "size-4"} /></Button>
-        <button type="button" onClick={() => setViewingId(note.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 pl-9 text-left sm:pl-0">
+        <Button variant="ghost" type="button" onClick={() => setViewingId(note.id)} className="h-auto min-w-0 flex-1 justify-start gap-3 rounded-xl py-1 pl-9 text-left sm:pl-0">
           <span className="icon-chip size-11">{note.audio_url ? <FileAudio className="size-5" /> : <FileText className="size-5" />}</span>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{note.title}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{note.semester ?? "Unorganized"} <ChevronRight className="inline size-3" /> {note.course ?? "No course"} <ChevronRight className="inline size-3" /> {new Date(note.created_at).toLocaleDateString()}</span></span>
-        </button>
+        </Button>
         <div className="flex flex-wrap items-center justify-end gap-1.5 pl-12 sm:pl-0">
           <Button size="sm" variant="secondary" onClick={() => setViewingId(note.id)}>Open</Button>
           <NoteExportMenu notes={[note]} title={note.title} allowPdf={plan.exports.includes("pdf")} />
@@ -104,7 +104,7 @@ export function PersonalLibrary({ userId, pods }: { userId: string | undefined; 
   }
 
   if (notes.isLoading) return <div className="space-y-3"><Skeleton className="h-14 rounded-2xl" /><Skeleton className="h-28 rounded-2xl" /><Skeleton className="h-28 rounded-2xl" /></div>;
-  if (notes.isError) return <div role="alert" className="rounded-2xl bg-destructive/10 p-5 text-sm text-destructive">Your library couldn’t load. Check your connection and try again.</div>;
+  if (notes.isError) return <div role="alert" className="space-y-3 rounded-lg bg-destructive/10 p-5 text-sm text-destructive"><p>Your library couldn’t load. Check your connection and try again.</p><Button variant="outline" onClick={() => void notes.refetch()}>Try again</Button></div>;
 
   return (
     <>

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/integrations/supabase/client";
 import { TOUR_METADATA_KEY, TOUR_STEPS, TUTORIAL_VIDEO_URL, hasCompletedTour, rememberTourOnDevice, type TourStepId } from "@/lib/onboarding";
 
@@ -106,10 +107,11 @@ const PAD = 8;
 const GAP = 16;
 
 function TourOverlay({ step, onStep, onDone }: { step: number; onStep: (n: number) => void; onDone: () => void }) {
-  const current = TOUR_STEPS[step] ?? TOUR_STEPS[0]!;
+  const current = TOUR_STEPS[step] ?? TOUR_STEPS[0];
+  const { reducedMotion } = useTheme();
   const total = TOUR_STEPS.length;
   const isLast = step === total - 1;
-  const Icon = STEP_ICONS[current.id];
+  const Icon = STEP_ICONS[current?.id ?? "dashboard"];
   const cardRef = useRef<HTMLDivElement>(null);
   const [rect, setRect] = useState<Rect | null>(null);
   const [cardSize, setCardSize] = useState({ w: 340, h: 230 });
@@ -119,9 +121,9 @@ function TourOverlay({ step, onStep, onDone }: { step: number; onStep: (n: numbe
   useEffect(() => {
     let frame = 0;
     let scrolled = false;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const measure = () => {
-      const el = findTarget(current.targets);
+      const el = findTarget(current?.targets ?? []);
       if (el && !scrolled) {
         scrolled = true;
         const r = el.getBoundingClientRect();
@@ -138,7 +140,7 @@ function TourOverlay({ step, onStep, onDone }: { step: number; onStep: (n: numbe
     };
     measure();
     return () => cancelAnimationFrame(frame);
-  }, [current]);
+  }, [current, reducedMotion]);
 
   useLayoutEffect(() => {
     const el = cardRef.current;
@@ -178,6 +180,8 @@ function TourOverlay({ step, onStep, onDone }: { step: number; onStep: (n: numbe
     const top = rect.top + rect.height + GAP + cardSize.h < vh - GAP ? rect.top + rect.height + GAP : clamp(rect.top - GAP - cardSize.h, GAP, vh - cardSize.h - GAP);
     return { top, left };
   }, [rect, cardSize, viewport]);
+
+  if (!current) return null;
 
   return (
     <div className="fixed inset-0 z-[100]" role="presentation">

@@ -74,7 +74,7 @@ function DashboardPage() {
           ) : <p className="mt-3 rounded-xl bg-secondary/45 p-4 text-sm text-muted-foreground">Your first saved lecture will appear here, ready for notes and practice.</p>}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div><div className="mb-2 flex justify-between text-xs"><span className="text-muted-foreground">Lectures transcribed</span><span className="font-medium">{transcribed}/{notes.length}</span></div><Progress value={transcriptProgress} aria-label="Lecture transcription progress" /></div>
-            <div><div className="mb-2 flex justify-between text-xs"><span className="text-muted-foreground">Personal flashcards</span><span className="font-medium">{personalCards.data?.length ?? 0}</span></div><Progress value={Math.min(100, (personalCards.data?.length ?? 0) * 10)} aria-label="Flashcard collection progress" /></div>
+            <div className="flex items-center justify-between gap-3 text-xs"><span className="text-muted-foreground">Ready to review</span><span className="font-medium">{personalCards.data?.length ?? 0} flashcards</span></div>
           </div>
         </section>
       </div>

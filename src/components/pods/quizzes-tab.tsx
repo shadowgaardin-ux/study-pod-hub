@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { PracticeProgress } from "@/components/notes/practice-progress";
+import { StudyMascot } from "@/components/study-mascot";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { generatePodQuiz, type QuizQuestion } from "@/lib/ai.functions";
 import { cn } from "@/lib/utils";
@@ -46,7 +48,8 @@ export function QuizzesTab({ podId }: { podId: string }) {
           )}
         </div>
       </section>
-      {!questions.length ? <div className="flex flex-col items-center gap-3 py-16 text-center"><Sparkles className="size-10 text-primary" /><h3 className="display text-xl font-semibold">Ready for a little revision?</h3><p className="text-sm text-muted-foreground">Your next practice session awaits.</p></div> : null}
+      <PracticeProgress answered={answered} total={questions.length} score={score} />
+      {!questions.length ? <div className="flex flex-col items-center gap-3 py-12 text-center"><StudyMascot className="size-24" /><h3 className="display text-xl font-semibold">Ready for a little revision?</h3><p className="text-sm text-muted-foreground">Your next practice session awaits.</p></div> : null}
 
       {questions.map((q, i) => {
         const pick = picks[i];
@@ -75,7 +78,7 @@ export function QuizzesTab({ podId }: { podId: string }) {
                   {opt}
                 </Button>
               ))}
-              {done && q.explanation && <p className="pt-1 text-sm text-muted-foreground">{q.explanation}</p>}
+              {done && <div className="study-answer flex items-start gap-2 pt-2" role="status">{pick === q.answer ? <StudyMascot celebrating className="size-10" label="Correct answer" /> : <X className="mt-1 size-4 shrink-0 text-destructive" />}<div><p className={cn("text-sm font-medium", pick === q.answer ? "text-success" : "text-destructive")}>{pick === q.answer ? "Correct — well done!" : "Not quite — review the answer above."}</p>{q.explanation && <p className="mt-1 text-sm leading-6 text-muted-foreground">{q.explanation}</p>}</div></div>}
             </CardContent>
           </Card>
         );

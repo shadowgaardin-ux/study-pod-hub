@@ -10,6 +10,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { generateStudyMaterial, loadStudyMaterial } from "@/lib/study-material.functions";
 import { reviewDueAt, type StudyScope, type StudyRating } from "@/lib/study-material";
 import { cn } from "@/lib/utils";
+import { PracticeProgress } from "@/components/notes/practice-progress";
+import { StudyMascot } from "@/components/study-mascot";
 
 export function StudyPractice({ scope, title }: { scope: StudyScope; title: string }) {
   const [open, setOpen] = useState(false);
@@ -62,10 +64,10 @@ export function StudyPractice({ scope, title }: { scope: StudyScope; title: stri
         {material.data?.cards.map((c, index) => { const review = material.data.reviews.find((r) => r.card_id === c.id); return <div key={c.id} className="space-y-3 border-b border-border py-3">
           <div className="flex items-start gap-2"><p className="flex-1 whitespace-pre-wrap text-sm font-medium">{c.front}</p><Button size="icon" variant="ghost" aria-label="Delete flashcard" disabled={saving} onClick={() => void removeCard(c.id)}><Trash2 className="size-4" /></Button></div>
           <Button size="sm" variant="ghost" onClick={() => setFlipped((prev) => ({ ...prev, [c.id]: !prev[c.id] }))}><ChevronDown className="size-4" />{flipped[c.id] ? "Hide answer" : "Show answer"}</Button>
-          {flipped[c.id] ? <><p className="whitespace-pre-wrap text-sm text-muted-foreground">{c.back}</p>{ratings(index, review?.rating, (r) => void rateCard(c.id, r))}</> : review ? <p className="text-xs text-muted-foreground">{review.rating} · Review {new Date(review.due_at).toLocaleString()}</p> : null}
+          {flipped[c.id] ? <div className="study-answer space-y-3"><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{c.back}</p>{ratings(index, review?.rating, (r) => void rateCard(c.id, r))}</div> : review ? <p className="text-xs text-muted-foreground">{review.rating} · Review {new Date(review.due_at).toLocaleString()}</p> : null}
         </div>; })}
       </div> : <div className="space-y-4">
-        {quiz ? <p className="text-xs text-muted-foreground">Score: {quiz.questions.filter((q, i) => quiz.picks[i] === q.answer).length}/{quiz.questions.length}</p> : <p className="py-8 text-center text-sm text-muted-foreground">No quiz for this {"noteId" in scope ? "lecture" : "course"} yet.</p>}
+        {quiz ? <PracticeProgress answered={Object.keys(quiz.picks).length} total={quiz.questions.length} score={quiz.questions.filter((q, i) => quiz.picks[i] === q.answer).length} /> : <div className="flex flex-col items-center gap-2 py-6"><StudyMascot className="size-20" /><p className="text-center text-sm text-muted-foreground">No quiz for this {"noteId" in scope ? "lecture" : "course"} yet.</p></div>}
         {quiz?.questions.map((q, i) => { const pick = quiz.picks[i]; const done = pick !== undefined; return <div key={i} className="space-y-2 border-b border-border pb-4"><p className="text-xs text-muted-foreground">{q.type === "true_false" ? "True / false" : "Multiple choice"}</p><h3 className="text-sm font-medium">{i + 1}. {q.question}</h3>{q.options.map((option, j) => <Button key={j} variant="outline" disabled={done || saving} className={cn("h-auto w-full justify-start whitespace-normal text-left disabled:opacity-100", done && j === q.answer && "border-primary bg-primary/10", done && pick === j && j !== q.answer && "border-destructive bg-destructive/10")} onClick={() => void updateQuiz(i, j)}>{done && j === q.answer ? <Check className="size-4 shrink-0" /> : null}{option}</Button>)}{done ? <><p className="text-sm text-muted-foreground">{q.explanation}</p>{ratings(i, quiz.ratings[i], (r) => void updateQuiz(i, undefined, r))}</> : null}</div>; })}
       </div>}
     </DialogContent></Dialog>

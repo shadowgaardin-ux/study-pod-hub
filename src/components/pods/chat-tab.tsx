@@ -471,7 +471,7 @@ function Bubble(props: {
   return (
     <div
       id={`msg-${m.id}`}
-      className={`group flex items-end gap-2 ${mine ? "flex-row-reverse" : ""} ${props.grouped ? "mt-0.5" : "mt-3"}`}
+      className={`chat-message group flex items-end gap-2 ${mine ? "flex-row-reverse" : ""} ${props.grouped ? "mt-0.5" : "mt-3"}`}
     >
       {!mine ? (
         props.grouped ? (
@@ -500,7 +500,7 @@ function Bubble(props: {
               {props.replied ? (
                 <button
                   type="button"
-                  onClick={() => props.onJump(props.replied!.id)}
+                  onClick={() => { if (props.replied) props.onJump(props.replied.id); }}
                   className={`mb-1 block w-full rounded-md border-l-4 px-2 py-1 text-left text-xs ${
                     mine ? "border-primary-foreground/60 bg-primary-foreground/15" : "border-primary bg-muted"
                   }`}

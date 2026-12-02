@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { StudyMascot } from "@/components/study-mascot";
 import { supabase } from "@/integrations/supabase/client";
 import { safeCsvCell } from "@/lib/search-export-security";
 
@@ -63,14 +64,11 @@ function FlipCard({
 }) {
   const [flipped, setFlipped] = useState(false);
   return (
-    <Card
-      className="cursor-pointer select-none border-border shadow-card transition-shadow hover:shadow-lift"
-      onClick={() => setFlipped((f) => !f)}
-    >
+    <Card className="select-none border-border shadow-card transition-shadow hover:shadow-lift">
       <CardContent className="flex min-h-32 flex-col justify-between gap-3 p-5">
-        <p className="text-sm leading-relaxed">
-          {flipped ? card.back : card.front}
-        </p>
+        <Button variant="ghost" aria-label={flipped ? "Show question" : "Reveal answer"} aria-pressed={flipped} className="h-auto min-h-24 w-full justify-start whitespace-normal p-2 text-left text-sm leading-relaxed" onClick={() => setFlipped((f) => !f)}>
+          <span key={String(flipped)} className="study-answer whitespace-pre-wrap break-words">{flipped ? card.back : card.front}</span>
+        </Button>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <RotateCw className="size-3" /> {flipped ? "Answer" : "Question"}
@@ -291,7 +289,7 @@ export function FlashcardsTab({ podId, userId }: { podId: string; userId: string
         ))
       ) : (
         <div className="flex flex-col items-center gap-4 border-y border-dashed border-border py-16 text-center">
-          <span className="grid size-14 place-items-center rounded-lg bg-accent text-accent-foreground"><RotateCw className="size-7" /></span>
+          <StudyMascot className="size-24" celebrating={dueOnly} />
           <h3 className="display text-xl font-semibold">{dueOnly ? "You're all caught up" : "A fresh deck awaits"}</h3>
           <p className="text-sm text-muted-foreground">{dueOnly ? "No cards are due for review." : "No flashcards in this pod yet."}</p>
           <Button variant="outline" onClick={() => dueOnly ? setDueOnly(false) : setOpen(true)}>{dueOnly ? "All cards" : <><Plus className="size-4" /> New card</>}</Button>

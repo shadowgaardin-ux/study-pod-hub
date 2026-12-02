@@ -10,6 +10,11 @@ describe("study profile", () => {
     expect(notificationPreferences({ studyReminders: false })).toEqual({ studyReminders: false, practiceReminders: true, podNotifications: true });
   });
 
+  it("preserves each disabled notification choice and ignores malformed values", () => {
+    expect(notificationPreferences({ studyReminders: false, practiceReminders: false, podNotifications: false })).toEqual({ studyReminders: false, practiceReminders: false, podNotifications: false });
+    expect(notificationPreferences({ studyReminders: "false", practiceReminders: null, podNotifications: 0 })).toEqual({ studyReminders: true, practiceReminders: true, podNotifications: true });
+  });
+
   it("prioritizes matching pods without hiding other public suggestions", () => {
     const pods = [
       { id: "general", name: "General study", course_code: null, description: null },
