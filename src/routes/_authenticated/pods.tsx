@@ -33,7 +33,7 @@ function PodsPage() {
   const [joinOpen, setJoinOpen] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div data-feature="pods" className="space-y-6">
       <PageHeader
         icon={Users}
         eyebrow="Collaborate"

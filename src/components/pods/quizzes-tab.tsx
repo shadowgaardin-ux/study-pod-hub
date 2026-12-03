@@ -33,7 +33,7 @@ export function QuizzesTab({ podId }: { podId: string }) {
   const score = questions.filter((q, i) => picks[i] === q.answer).length;
 
   return (
-    <div className="space-y-4">
+    <div data-feature="quizzes" className="space-y-4">
       <section className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground"><Sparkles className="size-5" /></span><div><h2 className="display text-xl font-semibold">Practice quizzes</h2><p className="mt-1 text-xs text-muted-foreground">AI · 5 questions per quiz</p></div></div>
         <div className="flex flex-wrap items-center gap-3">

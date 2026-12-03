@@ -200,7 +200,7 @@ export function FlashcardsTab({ podId, userId }: { podId: string; userId: string
   }
 
   return (
-    <div className="space-y-6">
+    <div data-feature="flashcards" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="mr-auto"><h2 className="display text-xl font-semibold">Flashcards</h2><p className="mt-1 text-xs text-muted-foreground">{cards.data?.length ?? 0} cards · {dueCount} due for review</p></div>
         <Button variant={dueOnly ? "default" : "outline"} onClick={() => setDueOnly((v) => !v)}>
@@ -218,7 +218,7 @@ export function FlashcardsTab({ podId, userId }: { podId: string; userId: string
               <Plus className="size-4" /> New card
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent data-feature="flashcards">
             <form onSubmit={addCard}>
               <DialogHeader>
                 <DialogTitle>Add a flashcard</DialogTitle>

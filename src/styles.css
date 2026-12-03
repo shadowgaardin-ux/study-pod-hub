@@ -576,16 +576,96 @@ html:not(.dark) .ai-orb-fibres { filter: brightness(1.3) saturate(1.15); }
 @keyframes tour-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.08); opacity: 0; } }
 @keyframes tour-pop { from { transform: scale(.6) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 
-/* Soft Colour is a distinct, comfortable counterpart to Light and Dark. */
+/* Soft Colour: dusky canvas, coordinated feature palettes, no Light/Dark overrides. */
 .soft {
-  --background: oklch(0.943 0.024 290);
-  --card: oklch(0.978 0.012 285);
+  --background: oklch(0.875 0.033 285);
+  --foreground: oklch(0.285 0.037 270);
+  --card: oklch(0.932 0.024 285);
+  --card-foreground: var(--foreground);
   --popover: var(--card);
-  --secondary: oklch(0.918 0.028 285);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.47 0.17 289);
+  --primary-foreground: oklch(0.99 0.004 285);
+  --ai: oklch(0.46 0.155 322);
+  --secondary: oklch(0.86 0.042 282);
+  --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --sidebar: oklch(0.93 0.026 285);
-  --border: oklch(0.866 0.033 285);
-  --ambient-1: color-mix(in oklab, var(--brand-sky) 12%, transparent);
+  --muted-foreground: oklch(0.425 0.033 270);
+  --accent: oklch(0.835 0.064 290);
+  --accent-foreground: oklch(0.355 0.13 289);
+  --sidebar: oklch(0.855 0.04 282);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--primary);
+  --sidebar-accent-foreground: var(--primary-foreground);
+  --border: oklch(0.755 0.042 283);
+  --input: var(--border);
+  --ring: var(--primary);
+  --brand-navy: oklch(0.425 0.135 272);
+  --brand-purple: oklch(0.47 0.17 289);
+  --brand-sky: oklch(0.44 0.115 243);
+  --brand-teal: oklch(0.425 0.08 185);
+  --brand-pink: oklch(0.455 0.15 345);
+  --brand-coral: oklch(0.465 0.135 30);
+  --brand-amber: oklch(0.455 0.09 68);
+  --success: var(--brand-teal);
+  --destructive: var(--brand-coral);
+  --destructive-foreground: var(--primary-foreground);
+  --feature-accent: var(--brand-purple);
+  --feature-companion: var(--brand-sky);
+  --gradient-brand: linear-gradient(120deg, var(--brand-purple), var(--brand-sky));
+  --gradient-primary: linear-gradient(120deg, var(--feature-accent), var(--feature-companion));
+  --gradient-surface: linear-gradient(135deg, color-mix(in oklab, var(--feature-accent) 8%, var(--card)), color-mix(in oklab, var(--feature-companion) 5%, var(--card)));
+  --gradient-ai: linear-gradient(130deg, var(--ai), var(--brand-pink), var(--brand-coral));
+  --shadow-card: 0 3px 12px oklch(0.32 0.06 280 / 7%);
+  --shadow-lift: 0 10px 26px oklch(0.32 0.07 280 / 14%);
+  --ambient-1: transparent;
+  --ambient-2: transparent;
+}
+
+.soft [data-feature="dashboard"] { --feature-accent: var(--brand-purple); --feature-companion: var(--brand-sky); }
+.soft [data-feature="library"] { --feature-accent: var(--brand-sky); --feature-companion: var(--brand-teal); }
+.soft [data-feature="pods"] { --feature-accent: var(--brand-teal); --feature-companion: var(--brand-sky); }
+.soft [data-feature="ai"] { --feature-accent: var(--ai); --feature-companion: var(--brand-pink); }
+.soft [data-feature="flashcards"] { --feature-accent: var(--brand-pink); --feature-companion: var(--brand-purple); }
+.soft [data-feature="quizzes"] { --feature-accent: var(--brand-coral); --feature-companion: var(--brand-pink); }
+.soft [data-feature="billing"] { --feature-accent: var(--brand-navy); --feature-companion: var(--brand-purple); }
+.soft [data-feature] {
+  --gradient-primary: linear-gradient(120deg, var(--feature-accent), var(--feature-companion));
+  --gradient-surface: linear-gradient(135deg, color-mix(in oklab, var(--feature-accent) 8%, var(--card)), color-mix(in oklab, var(--feature-companion) 5%, var(--card)));
+}
+.soft [data-slot="card"], .soft .surface, .soft .soft-surface {
+  background-color: var(--card);
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--feature-accent) 10%, var(--card)), color-mix(in oklab, var(--feature-companion) 6%, var(--card)));
+}
+.soft [data-slot="card"]:nth-child(3n + 2), .soft .soft-surface:nth-child(3n + 2) {
+  background-image: linear-gradient(125deg, color-mix(in oklab, var(--brand-sky) 12%, var(--card)), color-mix(in oklab, var(--brand-teal) 9%, var(--card)));
+}
+.soft [data-slot="card"]:nth-child(3n), .soft .soft-surface:nth-child(3n) {
+  background-image: linear-gradient(125deg, color-mix(in oklab, var(--brand-pink) 10%, var(--card)), color-mix(in oklab, var(--brand-coral) 8%, var(--card)));
+}
+.soft .icon-chip {
+  color: var(--feature-accent);
+  background-image: linear-gradient(135deg, color-mix(in oklab, var(--feature-accent) 16%, var(--card)), color-mix(in oklab, var(--feature-companion) 10%, var(--card)));
+  border-color: color-mix(in oklab, var(--feature-accent) 25%, var(--border));
+}
+.soft [data-slot="progress-indicator"], .soft [data-slot="switch"][data-state="checked"] {
+  background-image: var(--gradient-primary);
+}
+.soft [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: color-mix(in oklab, var(--feature-accent) 12%, var(--card));
+  color: var(--feature-accent);
+}
+.soft nav a[data-feature] { color: var(--feature-accent); }
+.soft nav a[data-feature][data-active="true"] {
+  color: var(--primary-foreground);
+  background-image: var(--gradient-primary);
+}
+.soft [data-slot="card"].recording-focus { background-color: transparent; background-image: none; }
+.soft .workflow-step > svg { color: var(--feature-accent); }
+.soft nav a[data-feature]:hover > svg { color: inherit; }
+.soft .ai-orb-fibres { filter: none; }
+.soft .glass {
+  background-color: color-mix(in oklab, var(--sidebar) 93%, transparent);
 }
 
 /* The companion uses the same semantic palette as the rest of Study Notes. */

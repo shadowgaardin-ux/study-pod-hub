@@ -167,7 +167,7 @@ export function NoteViewer({
 
   return (
     <Sheet open={note !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-lg">
+      <SheetContent data-feature="library" className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle className="display pr-6">{note?.title}</SheetTitle>
           <SheetDescription>

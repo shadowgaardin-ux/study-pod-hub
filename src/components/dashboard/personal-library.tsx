@@ -76,7 +76,7 @@ export function PersonalLibrary({ userId, pods }: { userId: string | undefined; 
   function renderNote(note: LibraryNote) {
     const favorite = favorites.includes(note.id);
     return (
-      <article key={note.id} className="group relative flex flex-col gap-3 rounded-2xl bg-card/65 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-card hover:shadow-lift sm:flex-row sm:items-center">
+      <article key={note.id} className="soft-surface group relative flex flex-col gap-3 rounded-2xl bg-card/65 p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-card hover:shadow-lift sm:flex-row sm:items-center">
         <Button variant="ghost" size="icon" aria-label={favorite ? `Unpin ${note.title}` : `Pin ${note.title}`} onClick={() => toggleFavorite(note)} className={favorite ? "absolute z-10 text-brand-amber sm:relative" : "absolute z-10 text-muted-foreground sm:relative"}><Star className={favorite ? "size-4 fill-current" : "size-4"} /></Button>
         <Button variant="ghost" type="button" onClick={() => setViewingId(note.id)} className="h-auto min-w-0 flex-1 justify-start gap-3 rounded-xl py-1 pl-9 text-left sm:pl-0">
           <span className="icon-chip size-11">{note.audio_url ? <FileAudio className="size-5" /> : <FileText className="size-5" />}</span>

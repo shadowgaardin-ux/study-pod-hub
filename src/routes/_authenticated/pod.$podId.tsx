@@ -71,7 +71,7 @@ function PodWorkspacePage() {
   const list = members.data ?? [];
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div data-feature="pods" className="min-w-0 space-y-6">
       <HistoryBackButton />
       <header className="rise-in relative flex flex-wrap items-start justify-between gap-6 overflow-hidden rounded-2xl border border-border bg-card bg-gradient-surface p-5 shadow-card sm:p-7">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-primary/15 blur-3xl" />
@@ -117,7 +117,7 @@ function PodWorkspacePage() {
             { value: "quizzes", label: "Quizzes", icon: Sparkles, active: "data-[state=active]:border-brand-purple data-[state=active]:text-brand-purple" },
             { value: "chat", label: "Chat", icon: MessageCircle, active: "data-[state=active]:border-brand-pink data-[state=active]:text-brand-pink" },
           ]).map(({ value, label, icon: Icon, active }) => (
-            <TabsTrigger key={value} value={value} className={`min-w-0 flex-col gap-1.5 rounded-none border-b-2 border-transparent px-1 py-3 text-xs shadow-none transition-colors data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:flex-row sm:gap-2 sm:text-sm ${active}`}><Icon className="size-4 shrink-0" />{label}</TabsTrigger>
+            <TabsTrigger key={value} value={value} data-feature={value === "notes" ? "library" : value === "chat" ? "pods" : value} className={`min-w-0 flex-col gap-1.5 rounded-none border-b-2 border-transparent px-1 py-3 text-xs shadow-none transition-colors data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:flex-row sm:gap-2 sm:text-sm ${active}`}><Icon className="size-4 shrink-0" />{label}</TabsTrigger>
           ))}
         </TabsList>
         <TabsContent value="notes" className="min-w-0"><NotesTab podId={podId} userId={user?.id} /></TabsContent>

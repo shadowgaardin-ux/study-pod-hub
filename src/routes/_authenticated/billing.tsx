@@ -101,7 +101,7 @@ function BillingPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div data-feature="billing" className="space-y-8">
       <PageHeader
         icon={CreditCard}
         eyebrow="Billing & Plans"

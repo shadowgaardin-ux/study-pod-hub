@@ -24,8 +24,8 @@ export const Route = createFileRoute("/onboard/profile")({
 });
 
 const WORKFLOW = [
-  { label: "Record", icon: Mic }, { label: "Transcribe", icon: Sparkles }, { label: "AI notes", icon: BookOpen },
-  { label: "Flashcards", icon: Layers }, { label: "Quizzes", icon: Brain }, { label: "Study Pods", icon: Users },
+  { label: "Record", icon: Mic, feature: "dashboard" }, { label: "Transcribe", icon: Sparkles, feature: "ai" }, { label: "AI notes", icon: BookOpen, feature: "library" },
+  { label: "Flashcards", icon: Layers, feature: "flashcards" }, { label: "Quizzes", icon: Brain, feature: "quizzes" }, { label: "Study Pods", icon: Users, feature: "pods" },
 ];
 
 function StudyProfilePage() {
@@ -63,7 +63,7 @@ function StudyProfilePage() {
       <header className="mx-auto max-w-5xl"><StudyNotesBrand /></header>
       <main className="mx-auto grid max-w-5xl gap-8 py-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
         <section className="text-center lg:text-left"><StudyMascot className="mx-auto size-32 lg:mx-0" pointing /><p className="mt-4 text-xs font-semibold uppercase text-brand-sky">A little personalization</p><h1 className="mt-2 text-3xl font-bold">Make Study Notes feel like yours.</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">These optional details help surface relevant Study Pods. Skip anytime — you can edit everything later.</p>
-          <div className="mt-7 rounded-3xl bg-card/55 p-4"><p className="mb-4 text-xs font-semibold uppercase text-muted-foreground">Your study workflow</p><div className="grid grid-cols-3 gap-2">{WORKFLOW.map(({ label, icon: Icon }, index) => <div key={label} className="workflow-step rounded-2xl bg-secondary/55 p-3 text-center" style={{ animationDelay: `${index * 70}ms` }}><Icon className="mx-auto size-4 text-primary" /><p className="mt-2 text-[11px] font-medium">{label}</p></div>)}</div></div>
+          <div className="mt-7 rounded-3xl bg-card/55 p-4"><p className="mb-4 text-xs font-semibold uppercase text-muted-foreground">Your study workflow</p><div className="grid grid-cols-3 gap-2">{WORKFLOW.map(({ label, icon: Icon, feature }, index) => <div key={label} data-feature={feature} className="soft-surface workflow-step rounded-2xl bg-secondary/55 p-3 text-center" style={{ animationDelay: `${index * 70}ms` }}><Icon className="mx-auto size-4 text-primary" /><p className="mt-2 text-[11px] font-medium">{label}</p></div>)}</div></div>
         </section>
         <section className="surface rounded-3xl p-5 sm:p-7"><div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2"><Label htmlFor="department">Department</Label><Input id="department" value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="e.g. Computer Science" /></div>

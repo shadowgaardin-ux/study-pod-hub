@@ -399,7 +399,7 @@ export function AudioHub({
 
   return (
     <Card
-      className={`relative overflow-hidden transition-shadow duration-300 ${focus ? "rounded-none border-0 bg-transparent bg-none! shadow-none" : `border-brand-sky/25 bg-card shadow-card ${recording ? "recording-glow" : ""}`}`}
+      className={`relative overflow-hidden transition-shadow duration-300 ${focus ? "recording-focus rounded-none border-0 bg-transparent bg-none! shadow-none" : `border-brand-sky/25 bg-card shadow-card ${recording ? "recording-glow" : ""}`}`}
     >
       <CardContent className={focus ? "flex flex-col gap-3 p-0" : "flex flex-col gap-5 p-5 sm:p-6"}>
         {focus && <AiAudioVisual recording={recording} />}

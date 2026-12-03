@@ -106,7 +106,7 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
       </Button>}
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="ai-stage flex w-full flex-col gap-0 p-0 sm:max-w-md">
+        <SheetContent data-feature="ai" className="ai-stage flex w-full flex-col gap-0 p-0 sm:max-w-md">
           <div className="flex justify-center px-6 pt-5">
             <span className="glass inline-flex items-center gap-2 rounded-full border border-border/60 px-3 py-1.5">
               <span className="relative size-5 overflow-hidden rounded-full bg-gradient-ai" aria-hidden="true" />

@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {NAV.map(({ to, hash: targetHash, label, icon: Icon, tour }) => {
         const active = (pathname === to && hash === targetHash) || (to === "/pods" && pathname.startsWith("/pod/"));
         return (
-          <Link key={label} to={to} hash={targetHash} data-tour={tour} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)} className={cn("group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200", active ? "bg-gradient-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:translate-x-0.5 hover:bg-secondary/80 hover:text-foreground")}>
+          <Link key={label} to={to} hash={targetHash} data-active={active} data-feature={targetHash === "library" ? "library" : to === "/pods" ? "pods" : to === "/billing" ? "billing" : "dashboard"} data-tour={tour} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)} className={cn("group relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200", active ? "bg-gradient-primary text-primary-foreground shadow-glow" : "text-muted-foreground hover:translate-x-0.5 hover:bg-secondary/80 hover:text-foreground")}>
             <Icon className="size-4 transition-colors group-hover:text-brand-sky" />{label}
           </Link>
         );
@@ -102,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="glass fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-2xl border border-border/70 p-1.5 shadow-lift lg:hidden" aria-label="Mobile navigation">
           {MOBILE_NAV.map(({ to, hash: targetHash, label, icon: Icon, ...item }) => {
             const active = (pathname === to && hash === targetHash) || (to === "/pods" && pathname.startsWith("/pod/"));
-            return <Link key={label} to={to} hash={targetHash} data-tour={"tour" in item ? item.tour : undefined} aria-current={active ? "page" : undefined} className={cn("flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium transition-all", active ? "bg-accent text-accent-foreground shadow-sm" : "text-muted-foreground")}><Icon className="size-4" />{label}</Link>;
+            return <Link key={label} to={to} hash={targetHash} data-active={active} data-feature={targetHash === "library" ? "library" : targetHash === "assistant" ? "ai" : to === "/pods" ? "pods" : "dashboard"} data-tour={"tour" in item ? item.tour : undefined} aria-current={active ? "page" : undefined} className={cn("flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium transition-all", active ? "bg-accent text-accent-foreground shadow-sm" : "text-muted-foreground")}><Icon className="size-4" />{label}</Link>;
           })}
         </nav>
       </div>

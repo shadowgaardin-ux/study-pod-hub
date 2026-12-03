@@ -48,7 +48,7 @@ function DashboardPage() {
   }, [profile, navigate]);
 
   return (
-    <div className="mx-auto min-w-0 max-w-4xl">
+    <div data-feature={libraryOpen ? "library" : "dashboard"} className="mx-auto min-w-0 max-w-4xl">
       {/* Keep capture mounted while the library is open so recording is never interrupted. */}
       <div hidden={libraryOpen}>
         <section className="mx-auto flex max-w-2xl flex-col items-center text-center">
@@ -60,7 +60,7 @@ function DashboardPage() {
           <div id="assistant" className="mt-4 flex justify-center"><span data-tour="dashboard-assistant"><AiAssistant inline compact /></span></div>
         </section>
 
-        <section className="mx-auto mt-7 max-w-2xl rounded-2xl border border-border/60 bg-card/55 p-4 shadow-card sm:p-5" aria-label="Continue studying">
+        <section className="soft-surface mx-auto mt-7 max-w-2xl rounded-2xl border border-border/60 bg-card/55 p-4 shadow-card sm:p-5" aria-label="Continue studying">
           <div className="flex items-center justify-between gap-3">
             <div><p className="text-xs font-semibold uppercase text-brand-sky">Continue studying</p><p className="mt-1 text-xs text-muted-foreground">A quick way back into your latest work.</p></div>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">{notes.length} lecture{notes.length === 1 ? "" : "s"}</span>
