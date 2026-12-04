@@ -26,6 +26,7 @@ import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as OnboardPlanRouteImport } from './routes/onboard/plan'
 import { Route as OnboardProfileRouteImport } from './routes/onboard/profile'
+import { Route as ShareTokenRouteImport } from './routes/share.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedPodPodIdRouteImport } from './routes/_authenticated/pod.$podId'
 import { Route as ApiPublicPaystackWebhookRouteImport } from './routes/api/public/paystack-webhook'
@@ -115,6 +116,11 @@ const OnboardProfileRoute = OnboardProfileRouteImport.update({
   path: '/onboard/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShareTokenRoute = ShareTokenRouteImport.update({
+  id: '/share/$token',
+  path: '/share/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/onboard/plan': typeof OnboardPlanRoute
   '/onboard/profile': typeof OnboardProfileRoute
+  '/share/$token': typeof ShareTokenRoute
   '/auth/': typeof AuthIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/pod/$podId': typeof AuthenticatedPodPodIdRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/onboard/plan': typeof OnboardPlanRoute
   '/onboard/profile': typeof OnboardProfileRoute
+  '/share/$token': typeof ShareTokenRoute
   '/auth': typeof AuthIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/pod/$podId': typeof AuthenticatedPodPodIdRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/onboard/plan': typeof OnboardPlanRoute
   '/onboard/profile': typeof OnboardProfileRoute
+  '/share/$token': typeof ShareTokenRoute
   '/auth/': typeof AuthIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/pod/$podId': typeof AuthenticatedPodPodIdRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/onboard/plan'
     | '/onboard/profile'
+    | '/share/$token'
     | '/auth/'
     | '/.lovable/oauth/consent'
     | '/pod/$podId'
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/onboard/plan'
     | '/onboard/profile'
+    | '/share/$token'
     | '/auth'
     | '/.lovable/oauth/consent'
     | '/pod/$podId'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/onboard/plan'
     | '/onboard/profile'
+    | '/share/$token'
     | '/auth/'
     | '/.lovable/oauth/consent'
     | '/_authenticated/pod/$podId'
@@ -277,6 +289,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   OnboardPlanRoute: typeof OnboardPlanRoute
   OnboardProfileRoute: typeof OnboardProfileRoute
+  ShareTokenRoute: typeof ShareTokenRoute
   AuthIndexRoute: typeof AuthIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicPaystackWebhookRoute: typeof ApiPublicPaystackWebhookRoute
@@ -403,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/share/$token': {
+      id: '/share/$token'
+      path: '/share/$token'
+      fullPath: '/share/$token'
+      preLoaderRoute: typeof ShareTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -460,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   OnboardPlanRoute: OnboardPlanRoute,
   OnboardProfileRoute: OnboardProfileRoute,
+  ShareTokenRoute: ShareTokenRoute,
   AuthIndexRoute: AuthIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicPaystackWebhookRoute: ApiPublicPaystackWebhookRoute,

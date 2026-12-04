@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AskMyNotes } from "@/components/notes/ask-my-notes";
 import { NoteExportMenu } from "@/components/notes/note-export-menu";
 import { NoteViewer } from "@/components/notes/note-viewer";
+import { StudyPractice } from "@/components/notes/study-practice";
 import { StudyMascot } from "@/components/study-mascot";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,10 @@ export function PersonalLibrary({ userId, pods }: { userId: string | undefined; 
       {semesterGroup.courses.map((courseGroup) => <section key={courseGroup.course} className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 px-1 text-sm"><BookOpen className="size-4 text-brand-sky" /><span className="text-xs text-muted-foreground">{semesterGroup.semester}</span><ChevronRight className="size-3 text-muted-foreground" /><h4 className="font-semibold">{courseGroup.course ?? "No course assigned"}</h4></div>
         <AskMyNotes scope={{ course: courseGroup.course, semester: semesterGroup.semester }} label={`Ask about ${courseGroup.course ?? "these notes"}`} />
+        <div className="flex flex-wrap gap-2">
+          <StudyPractice scope={{ course: courseGroup.course, semester: semesterGroup.semester }} title={courseGroup.course ?? "Unassigned course"} />
+          <NoteExportMenu notes={(notes.data ?? []).filter((note) => note.semester === semesterGroup.semester && note.course === courseGroup.course)} title={`${courseGroup.course ?? "Unassigned course"} · ${semesterGroup.semester ?? "No semester"}`} allowPdf={plan.exports.includes("pdf")} />
+        </div>
         <div className="stagger space-y-2">{courseGroup.notes.map(renderNote)}</div>
       </section>)}
     </section>);

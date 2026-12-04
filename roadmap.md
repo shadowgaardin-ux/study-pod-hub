@@ -8,8 +8,8 @@
 - [x] Expand Settings, appearance/motion and notification preferences; add support plus Privacy, Terms and Data pages.
 - [x] Verify recording/transcription handlers remain untouched; 26 regression tests and automatic build pass; signed-in desktop/mobile themes, recording save, transcript readback, playback, note edits, TXT/DOCX exports and AI source selection verified.
 
-# Earlier feature backlog (outside this UI/theme completion)
-- [ ] Finish lecture/course study-tool and public sharing/editing integration; DOCX library export is connected and verified.
+# Completion of remaining features
+- [x] Connect lecture/course study tools, public view/edit/revoke sharing and course exports while preserving the finished themes; signed-in practice ratings and both quiz types, anonymous sharing/edit/revoke, original-note readback, mobile layouts and DOCX content verified with temporary content removed.
 - [ ] Verify live AI generation/transcription — requires a configured AI provider in the tested environment; this check used browser-recognized transcript text, not a Gemini response.
 - [ ] Verify paid-plan activation and two-account pod approval — requires an authorized payment cycle and second account.
 - [ ] Verify independent Vercel deployment and auth redirects — requires deployment access.

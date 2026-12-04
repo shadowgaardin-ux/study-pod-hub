@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FileText, HelpCircle, KeyRound, List, Loader2, Save, Sparkles } from "lucide-react";
+import { HelpCircle, KeyRound, List, Loader2, Save, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -15,10 +15,14 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { AskMyNotes } from "@/components/notes/ask-my-notes";
 import { CourseOrganizationFields } from "@/components/notes/course-organization-fields";
+import { NoteExportMenu } from "@/components/notes/note-export-menu";
+import { NoteShare } from "@/components/notes/note-share";
+import { StudyPractice } from "@/components/notes/study-practice";
+import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { studyAction } from "@/lib/ai.functions";
 import { cleanOrganizationLabel } from "@/lib/course-organization";
-import { exportNoteTxt } from "@/lib/export-note";
+import { planFor } from "@/lib/tiers";
 import { transcribeNote } from "@/lib/transcribe.functions";
 
 export interface ViewableNote {
@@ -56,6 +60,7 @@ export function NoteViewer({
   courses?: string[];
 }) {
   const queryClient = useQueryClient();
+  const { profile } = useAuth();
   const runTranscribe = useServerFn(transcribeNote);
   const runAi = useServerFn(studyAction);
   const [text, setText] = useState("");
@@ -240,7 +245,7 @@ export function NoteViewer({
                 }
               />
             )}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {canEdit ? (
                 <Button
                   size="sm"
@@ -256,15 +261,8 @@ export function NoteViewer({
                   Save changes
                 </Button>
               ) : null}
-              <Button
-                size="sm"
-                variant="outline"
-                className="gap-1.5"
-                disabled={!text.trim() && !note?.summary}
-                onClick={() => note && exportNoteTxt({ ...note, transcript: text })}
-              >
-                <FileText className="size-3.5" /> Export TXT
-              </Button>
+              {note ? <NoteExportMenu notes={[{ ...note, transcript: text }]} title={note.title} allowPdf={planFor(profile?.tier).exports.includes("pdf")} /> : null}
+              {note && canEdit ? <NoteShare key={note.id} noteId={note.id} title={note.title} /> : null}
             </div>
           </div>
 
@@ -279,6 +277,7 @@ export function NoteViewer({
             <div className="space-y-2">
               <h3 className="text-sm font-medium">Ask My Notes</h3>
               <AskMyNotes key={note.id} scope={{ noteId: note.id }} label="Ask a question about this lecture" />
+              <StudyPractice key={`practice-${note.id}`} scope={{ noteId: note.id }} title={note.title} />
             </div>
           ) : null}
 

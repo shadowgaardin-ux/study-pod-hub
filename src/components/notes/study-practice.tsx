@@ -24,7 +24,7 @@ export function StudyPractice({ scope, title }: { scope: StudyScope; title: stri
   const generate = useServerFn(generateStudyMaterial);
   const cache = useQueryClient();
   const key = ["study-material", user?.id, scope];
-  const material = useQuery({ queryKey: key, enabled: open, queryFn: () => load({ data: scope }) });
+  const material = useQuery({ queryKey: key, enabled: open, retry: false, queryFn: () => load({ data: scope }) });
   const quiz = material.data?.quiz;
   async function refresh() { await cache.invalidateQueries({ queryKey: key }); }
   async function create() {

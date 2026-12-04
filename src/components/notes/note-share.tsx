@@ -44,7 +44,7 @@ export function NoteShare({ noteId, title }: { noteId: string; title: string }) 
   }
   return <>
     <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Share2 className="size-4" /> Share link</Button>
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent data-feature="library">
       <DialogHeader><DialogTitle>Share “{title}”</DialogTitle><DialogDescription>Anyone with the link can open this note's text. Your recording and other private files are not shared.</DialogDescription></DialogHeader>
       <div className="flex items-center justify-between gap-4"><label htmlFor={`view-only-${noteId}`} className="text-sm font-medium">View-only</label><Switch id={`view-only-${noteId}`} checked={viewOnly} disabled={busy} onCheckedChange={setViewOnly} /></div>
       <p className="flex gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" />{viewOnly ? "Recipients can read the note, but cannot change it." : "Anyone with this link can edit the original title, transcript and summary."}</p>

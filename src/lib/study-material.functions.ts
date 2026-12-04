@@ -20,7 +20,9 @@ export const loadStudyMaterial = createServerFn({ method: "POST" })
       quizzesQuery = data.semester ? quizzesQuery.eq("semester", data.semester) : quizzesQuery.is("semester", null);
       cardsQuery = data.course ? cardsQuery.eq("course", data.course) : cardsQuery.is("course", null);
       quizzesQuery = data.course ? quizzesQuery.eq("course", data.course) : quizzesQuery.is("course", null);
-      cardsQuery = cardsQuery.neq("source_note_ids", []);
+      // Postgres array filters need an array literal; [] serializes to an empty
+      // string and fails with "malformed array literal" in the Data API.
+      cardsQuery = cardsQuery.filter("source_note_ids", "neq", "{}");
     }
     const [cards, quizzes] = await Promise.all([cardsQuery.order("created_at", { ascending: false }).limit(100), quizzesQuery.order("created_at", { ascending: false }).limit(1)]);
     if (cards.error || quizzes.error) throw new Error("Couldn't load your practice material.");
