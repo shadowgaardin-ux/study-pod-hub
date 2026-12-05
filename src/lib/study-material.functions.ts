@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cardSchema, quizSchema, questionSchema, studyScopeSchema, studySource } from "./study-material";
 import { planFor } from "./tiers";
+import { effectiveTier } from "./plan-access";
 
 export const loadStudyMaterial = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -67,11 +68,11 @@ export const generateStudyMaterial = createServerFn({ method: "POST" })
       const parsed = z.object({ cards: z.array(cardSchema).min(1).max(15) }).safeParse(out);
       if (!parsed.success) throw new Error("The AI returned incomplete flashcards. Please try again.");
       const [profile, count] = await Promise.all([
-        context.supabase.from("profiles").select("tier").eq("id", context.userId).single(),
+        context.supabase.from("profiles").select("tier, tier_expires_at, trial_ends_at").eq("id", context.userId).single(),
         context.supabase.from("flashcards").select("id", { count: "exact", head: true }).eq("created_by", context.userId),
       ]);
       if (profile.error || count.error) throw new Error("Couldn't check your flashcard allowance.");
-      if ((count.count ?? 0) + parsed.data.cards.length > planFor(profile.data.tier).maxFlashcards) throw new Error("You've reached your plan's flashcard allowance. Remove some cards before generating more.");
+      if ((count.count ?? 0) + parsed.data.cards.length > planFor(effectiveTier(profile.data)).maxFlashcards) throw new Error("You've reached your plan's flashcard allowance. Remove some cards before generating more.");
       const inserted = await context.supabase.from("flashcards").insert(parsed.data.cards.map((c) => ({ ...c, ...scopeFields, created_by: context.userId, pod_id: "noteId" in scope ? first.pod_id : null, deck_name: "noteId" in scope ? first.title : `${scope.course ?? "Unorganized"} · ${scope.semester ?? "No semester"}` })));
       if (inserted.error) throw new Error("Couldn't save the flashcards. Please try again.");
     } else {

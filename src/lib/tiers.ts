@@ -43,9 +43,9 @@ export const TIER_PLANS: Record<Tier, TierPlan> = {
   },
   Pro: {
     tier: "Pro",
-    price: 2500,
-    priceLabel: "₦2,500",
-    tagline: "For students running several courses at once.",
+    price: 1500,
+    priceLabel: "₦1,500",
+    tagline: "Your focused, all-course study studio.",
     maxPods: 10,
     maxNotes: 200,
     maxFlashcards: 2000,
@@ -65,9 +65,9 @@ export const TIER_PLANS: Record<Tier, TierPlan> = {
   },
   Max: {
     tier: "Max",
-    price: 5000,
-    priceLabel: "₦5,000",
-    tagline: "Unlimited everything, with priority AI processing.",
+    price: 3000,
+    priceLabel: "₦3,000",
+    tagline: "The complete study experience. More room, fewer limits.",
     maxPods: UNLIMITED,
     maxNotes: UNLIMITED,
     maxFlashcards: UNLIMITED,
@@ -79,9 +79,9 @@ export const TIER_PLANS: Record<Tier, TierPlan> = {
       "Unlimited notes & flashcards",
       "Unlimited recordings · 5 hours each",
       "All export formats",
-      "Priority AI transcription",
-      "Priority AI quiz generation",
-      "Early access to new features",
+      "AI transcription & summaries",
+      "Course flashcards & practice quizzes",
+      "Ask My Notes with source references",
     ],
   },
 };
@@ -110,20 +110,20 @@ export interface SemesterPass {
 export const SEMESTER_PASS: SemesterPass = {
   name: "Semester Pass",
   months: 3,
-  price: 6000,
-  priceLabel: "₦6,000",
-  perMonthLabel: "₦2,000/mo",
-  saveLabel: "save ₦1,500",
+  price: 3600,
+  priceLabel: "₦3,600",
+  perMonthLabel: "₦1,200/mo",
+  saveLabel: "save ₦900",
   tier: "Pro",
 };
 
 export const MAX_SEMESTER_PASS: SemesterPass = {
   name: "Max Semester Pass",
   months: 3,
-  price: 12000,
-  priceLabel: "₦12,000",
-  perMonthLabel: "₦4,000/mo",
-  saveLabel: "save ₦3,000",
+  price: 7200,
+  priceLabel: "₦7,200",
+  perMonthLabel: "₦2,400/mo",
+  saveLabel: "save ₦1,800",
   tier: "Max",
 };
 

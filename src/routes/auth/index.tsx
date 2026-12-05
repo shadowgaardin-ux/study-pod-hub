@@ -47,7 +47,7 @@ function AuthPage() {
         <section className="mx-auto w-full max-w-md"><div className="mb-8 flex flex-col items-center text-center lg:items-start lg:text-left"><StudyNotesBrand /><p className="mt-3 text-sm text-muted-foreground">One secure account for your whole study journey.</p></div>
           <div className="surface glow-ring rounded-3xl p-7 sm:p-8">
             <h2 className="text-2xl font-semibold">{signup ? "Create your Study Notes account" : "Welcome back"}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Continue with Google to {signup ? "set up your study space" : "open your study space"}. No separate password needed.</p>
-            {plan ? <p className="mt-5 rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">You picked <span className="font-semibold">{plan}</span>. We’ll continue to checkout after setup.</p> : null}
+            <p className="mt-5 rounded-xl bg-accent px-3 py-3 text-sm leading-6 text-accent-foreground"><span className="font-semibold">New here? Enjoy 3 days of Max, free.</span><br />All Max features. No card or automatic charge.{plan && plan !== "Free" ? ` You can choose ${plan} after trying it.` : ""}</p>
             <div className="mt-6"><GoogleButton label={signup ? "Sign up with Google" : "Continue with Google"} /></div>
             <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-teal" />Your existing notes and pods stay attached to your account.</p>
           </div>

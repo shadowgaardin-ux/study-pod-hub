@@ -17,3 +17,8 @@
 # Completed foundations
 - [x] Semester/course organization, recording reliability, compact AI dashboard, premium theme and six-step guided tour.
 - [x] Existing security, payment, recording, transcription, Ask My Notes and pod functionality preserved.
+
+# Trial and plan update
+- [ ] Add secure first-signup three-day Max access and expiry handling.
+- [ ] Update monthly/semester prices in verification, activation and displays.
+- [ ] Polish paid-plan presentation and verify trial, expiry, pricing and layouts.

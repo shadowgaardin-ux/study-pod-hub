@@ -18,14 +18,14 @@ describe("file and note security", () => {
   });
 });
 describe("verified payments", () => {
-  const tx = { status: "success", reference: "ref", amount: 250000, currency: "NGN", metadata: { user_id: "buyer", item: "pro_monthly" } };
+  const tx = { status: "success", reference: "ref", amount: 150000, currency: "NGN", metadata: { user_id: "buyer", item: "pro_monthly" } };
   it("requires the exact naira price", () => {
-    assert.equal(CATALOG.pro_monthly.amount, 2500);
-    assert.equal(CATALOG.max_monthly.amount, 5000);
-    assert.equal(CATALOG.pro_semester.amount, 6000);
-    assert.equal(CATALOG.max_semester.amount, 12000);
-    assert.throws(() => validatePayment({ ...tx, amount: 249999 }, "ref", "buyer"));
-    assert.throws(() => validatePayment({ ...tx, amount: 250001 }, "ref", "buyer"));
+    assert.equal(CATALOG.pro_monthly.amount, 1500);
+    assert.equal(CATALOG.max_monthly.amount, 3000);
+    assert.equal(CATALOG.pro_semester.amount, 3600);
+    assert.equal(CATALOG.max_semester.amount, 7200);
+    assert.throws(() => validatePayment({ ...tx, amount: 149999 }, "ref", "buyer"));
+    assert.throws(() => validatePayment({ ...tx, amount: 150001 }, "ref", "buyer"));
     assert.equal(validatePayment(tx, "ref", "buyer").item, "pro_monthly");
   });
   it("rejects another buyer, currency, reference and prototype keys", () => {

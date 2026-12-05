@@ -56,7 +56,7 @@ function PlanScreen() {
           <StudyNotesBrand />
           <h1 className="display mt-4 text-3xl font-semibold sm:text-4xl">Choose your plan</h1>
           <p className="mt-3 text-muted-foreground">
-            Start free and upgrade any time — your choice is saved to your profile at sign up.
+            First-time signups get 3 days of Max, free. No card needed, no automatic charge.
           </p>
         </div>
 
@@ -67,6 +67,7 @@ function PlanScreen() {
             return (
               <button
                 key={tier}
+                data-plan={tier}
                 type="button"
                 onClick={() => choose(tier)}
                 onMouseEnter={() => setSelected(tier)}

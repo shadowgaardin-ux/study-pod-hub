@@ -23,6 +23,7 @@ export type Database = {
           pod_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -66,6 +67,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           created_at?: string
@@ -108,6 +110,7 @@ export type Database = {
           semester: string | null
           source_note_ids: string[]
         }
+        ComputedFields: never
         Insert: {
           back: string
           course?: string | null
@@ -166,6 +169,7 @@ export type Database = {
           token_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           can_edit?: boolean
           created_at?: string
@@ -210,6 +214,7 @@ export type Database = {
           title: string
           transcript: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_url?: string | null
           course?: string | null
@@ -256,6 +261,7 @@ export type Database = {
           created_at: string
           key_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key_hash: string
@@ -278,6 +284,7 @@ export type Database = {
           tier: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -321,6 +328,7 @@ export type Database = {
           reply_to_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_name?: string | null
           attachment_path?: string | null
@@ -391,6 +399,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -427,6 +436,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -470,6 +480,7 @@ export type Database = {
           name: string
           rules: string | null
         }
+        ComputedFields: never
         Insert: {
           course_code?: string
           created_at?: string
@@ -508,21 +519,22 @@ export type Database = {
           created_at: string
           id: string
           note_id: string | null
-          picks: Json
-          questions: Json
-          ratings: Json
+          picks: NonNullable<Json>
+          questions: NonNullable<Json>
+          ratings: NonNullable<Json>
           semester: string | null
           source_note_ids: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course?: string | null
           created_at?: string
           id?: string
           note_id?: string | null
-          picks?: Json
-          questions?: Json
-          ratings?: Json
+          picks?: NonNullable<Json>
+          questions?: NonNullable<Json>
+          ratings?: NonNullable<Json>
           semester?: string | null
           source_note_ids?: string[]
           user_id: string
@@ -532,9 +544,9 @@ export type Database = {
           created_at?: string
           id?: string
           note_id?: string | null
-          picks?: Json
-          questions?: Json
-          ratings?: Json
+          picks?: NonNullable<Json>
+          questions?: NonNullable<Json>
+          ratings?: NonNullable<Json>
           semester?: string | null
           source_note_ids?: string[]
           user_id?: string
@@ -564,14 +576,16 @@ export type Database = {
           full_name: string
           id: string
           interests: string[]
-          notification_preferences: Json
+          notification_preferences: NonNullable<Json>
           program: string | null
           study_level: string | null
           study_profile_completed: boolean
           study_profile_skipped: boolean
           tier: string
           tier_expires_at: string | null
+          trial_ends_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -579,13 +593,14 @@ export type Database = {
           full_name?: string
           id: string
           interests?: string[]
-          notification_preferences?: Json
+          notification_preferences?: NonNullable<Json>
           program?: string | null
           study_level?: string | null
           study_profile_completed?: boolean
           study_profile_skipped?: boolean
           tier?: string
           tier_expires_at?: string | null
+          trial_ends_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -594,13 +609,14 @@ export type Database = {
           full_name?: string
           id?: string
           interests?: string[]
-          notification_preferences?: Json
+          notification_preferences?: NonNullable<Json>
           program?: string | null
           study_level?: string | null
           study_profile_completed?: boolean
           study_profile_skipped?: boolean
           tier?: string
           tier_expires_at?: string | null
+          trial_ends_at?: string | null
         }
         Relationships: []
       }

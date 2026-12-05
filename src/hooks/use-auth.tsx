@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tier } from "@/lib/tiers";
+import { effectiveTier, paidTier } from "@/lib/plan-access";
 
 export interface Profile {
   id: string;
@@ -11,6 +12,8 @@ export interface Profile {
   avatar_url: string | null;
   tier: Tier;
   tier_expires_at: string | null;
+  trial_ends_at: string | null;
+  paid_tier: Tier;
   created_at: string;
   department: string | null;
   program: string | null;
@@ -42,10 +45,7 @@ const AuthContext = createContext<AuthContextValue>({
 async function fetchProfile(userId: string): Promise<Profile | null> {
   const { data } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
   const profile = (data as Profile) ?? null;
-  if (profile && profile.tier !== "Free" && profile.tier_expires_at && new Date(profile.tier_expires_at) < new Date()) {
-    return { ...profile, tier: "Free" };
-  }
-  return profile;
+  return profile ? { ...profile, paid_tier: paidTier(profile), tier: effectiveTier(profile) } : null;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -53,6 +53,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Re-read at entitlement expiry, including tabs reopened after sleeping.
+  useEffect(() => {
+    if (!session?.user || !profile) return;
+    const userId = session.user.id;
+    const refresh = () => { void fetchProfile(userId).then(setProfile); };
+    const nextExpiry = [profile.trial_ends_at, profile.tier_expires_at]
+      .filter((date): date is string => Boolean(date))
+      .map(Date.parse).filter((date) => date > Date.now()).sort((a, b) => a - b)[0];
+    const timer = nextExpiry ? setTimeout(refresh, Math.min(nextExpiry - Date.now() + 50, 2147483647)) : undefined;
+    window.addEventListener("focus", refresh);
+    return () => { clearTimeout(timer); window.removeEventListener("focus", refresh); };
+  }, [session?.user.id, profile]);
 
   useEffect(() => {
     let active = true;

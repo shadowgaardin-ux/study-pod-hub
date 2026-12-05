@@ -15,6 +15,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useAuth } from "@/hooks/use-auth";
 import { initials } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { hasMaxTrial } from "@/lib/plan-access";
 
 const NAV = [
   { to: "/dashboard", hash: "", label: "Dashboard", icon: LayoutDashboard, tour: "nav-dashboard" },
@@ -35,6 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { profile, user, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const planLabel = hasMaxTrial(profile) ? "Max trial" : `${profile?.tier ?? "Free"} plan`;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hash = useRouterState({ select: (state) => state.location.hash });
   const currentPage = pathname.startsWith("/pod/") ? "Pod workspace" : pathname === "/settings" ? "Settings" : hash === "library" ? "My Library" : hash === "assistant" ? "AI Assistant" : NAV.find((item) => item.to === pathname && item.hash === hash)?.label ?? "Dashboard";
@@ -63,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <div className="mt-3 flex min-w-0 items-center gap-3 rounded-2xl bg-secondary/50 p-3">
         <Avatar className="size-9 shrink-0 ring-2 ring-primary/30"><AvatarImage src={profile?.avatar_url ?? undefined} alt="" /><AvatarFallback>{initials(profile?.full_name || user?.email)}</AvatarFallback></Avatar>
-        <div className="min-w-0"><p className="truncate text-sm font-semibold">{profile?.full_name || "Student"}</p><p className="text-xs text-muted-foreground">{profile?.tier ?? "Free"} plan</p></div>
+        <div className="min-w-0"><p className="truncate text-sm font-semibold">{profile?.full_name || "Student"}</p><p className="text-xs text-muted-foreground">{planLabel}</p></div>
       </div>
     </nav>
   );
@@ -72,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <TourProvider>
-      <div className="min-h-screen bg-background">
+      <div data-membership={profile?.tier ?? "Free"} className="min-h-screen bg-background">
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar bg-[image:radial-gradient(ellipse_80%_30%_at_0%_0%,var(--ambient-1),transparent)] lg:flex">{brand}{nav}</aside>
         <div className="min-w-0 lg:pl-64">
           <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-3 border-b border-border/70 glass px-4 sm:px-8">
@@ -85,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="min-w-0"><GlobalSearch /></div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="soft" className="hidden sm:inline-flex">{profile?.tier ?? "Free"} plan</Badge>
+              <Badge variant="soft" className="membership-badge hidden gap-1.5 sm:inline-flex">{profile?.tier !== "Free" ? <Sparkles className="size-3" /> : null}{planLabel}</Badge>
               <HelpMenu /><ThemeToggle />
               <Button asChild variant="ghost" size="icon" aria-label="Settings" className="hidden sm:inline-flex"><Link to="/settings"><Settings className="size-5" /></Link></Button>
               <DropdownMenu>

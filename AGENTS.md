@@ -28,3 +28,5 @@
 - Share quiz progress presentation through PracticeProgress and define companion/appearance/motion styles in the global token stylesheet so lecture and pod practice remain consistent without changing study handlers.
 - Scope Soft theme overrides to `.soft` and use `data-feature` on screens, navigation and portalled tools for accent inheritance; this keeps shared styling consistent without altering Light/Dark or feature logic.
 - Use StudyPractice and NoteExportMenu in lecture/course views; public share pages call capability RPCs without exposing audio or private file access, so study tools stay scoped and anonymous sharing remains explicit.
+
+- Assign one-time trials only in the signup trigger; protect their expiry on profile writes and resolve paid/trial access through plan-access so expiry never depends solely on browser state.

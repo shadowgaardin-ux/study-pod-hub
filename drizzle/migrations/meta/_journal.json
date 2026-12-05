@@ -71,6 +71,13 @@
       "when": 1796087249553,
       "tag": "0009_add_study_profile_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796459103580,
+      "tag": "0010_signup_max_trial_and_reduced_prices",
+      "breakpoints": true
     }
   ]
 }

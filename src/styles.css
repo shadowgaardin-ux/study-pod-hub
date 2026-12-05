@@ -689,6 +689,31 @@ html:not(.dark) .ai-orb-fibres { filter: brightness(1.3) saturate(1.15); }
 @keyframes mascot-point { 0%, 100% { rotate: 0deg; } 50% { rotate: -15deg; } }
 @keyframes mascot-cheer { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px) rotate(-4deg); } 70% { transform: translateY(-2px) rotate(3deg); } }
 
+/* Paid memberships: signature colour without changing the workspace layout. */
+:root {
+  --gradient-plan-pro: linear-gradient(115deg, var(--brand-sky), var(--brand-teal));
+  --gradient-plan-max: linear-gradient(115deg, var(--brand-purple), var(--brand-pink), var(--brand-coral));
+}
+[data-plan="Pro"], [data-membership="Pro"] { --plan-signature: var(--gradient-plan-pro); --plan-accent: var(--brand-sky); }
+[data-plan="Max"], [data-membership="Max"] { --plan-signature: var(--gradient-plan-max); --plan-accent: var(--brand-pink); }
+[data-plan="Pro"], [data-plan="Max"] {
+  position: relative; overflow: hidden;
+  background: linear-gradient(145deg, color-mix(in oklab, var(--plan-accent) 10%, var(--card)), var(--card) 68%);
+  border-color: color-mix(in oklab, var(--plan-accent) 38%, var(--border));
+}
+[data-plan="Pro"]::before, [data-plan="Max"]::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--plan-signature);
+}
+[data-membership="Pro"] .membership-badge, [data-membership="Max"] .membership-badge {
+  color: var(--foreground); background: color-mix(in oklab, var(--plan-accent) 14%, var(--card));
+  border-color: color-mix(in oklab, var(--plan-accent) 40%, var(--border));
+}
+[data-membership="Pro"] > aside, [data-membership="Max"] > aside { border-top: 3px solid var(--plan-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-plan="Pro"]::before, [data-plan="Max"]::before { background-size: 200% 100%; animation: plan-flow 8s ease-in-out infinite alternate; }
+}
+@keyframes plan-flow { to { background-position: 100% 0; } }
+
 /* The app preference must override animations, including ones added later. */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
   animation-duration: .01ms !important;

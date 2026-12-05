@@ -1,8 +1,8 @@
 export const CATALOG = {
-  pro_monthly: { tier: "Pro", months: 1, amount: 2500, label: "Pro (1 month)" },
-  max_monthly: { tier: "Max", months: 1, amount: 5000, label: "Max (1 month)" },
-  pro_semester: { tier: "Pro", months: 3, amount: 6000, label: "Pro Semester Pass" },
-  max_semester: { tier: "Max", months: 3, amount: 12000, label: "Max Semester Pass" },
+  pro_monthly: { tier: "Pro", months: 1, amount: 1500, label: "Pro (1 month)" },
+  max_monthly: { tier: "Max", months: 1, amount: 3000, label: "Max (1 month)" },
+  pro_semester: { tier: "Pro", months: 3, amount: 3600, label: "Pro Semester Pass" },
+  max_semester: { tier: "Max", months: 3, amount: 7200, label: "Max Semester Pass" },
 } as const;
 export type CatalogItem = keyof typeof CATALOG;
 export interface VerifiedTx {

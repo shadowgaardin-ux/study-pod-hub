@@ -6,6 +6,7 @@ import { confirmPayment, startCheckout } from "@/lib/payments.functions";
 import { CalendarRange, Check, CreditCard, Crown, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { toast } from "sonner";
+import { hasMaxTrial } from "@/lib/plan-access";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
 function BillingPage() {
   const { profile, refreshProfile } = useAuth();
   const current = planFor(profile?.tier);
+  const onTrial = hasMaxTrial(profile);
   const search = Route.useSearch();
   const navigate = useNavigate();
   const checkout = useServerFn(startCheckout);
@@ -83,7 +85,7 @@ function BillingPage() {
   // Paid-plan signup lands here: start checkout for the chosen plan once.
   useEffect(() => {
     if (!signupPlan || !profile || reference || autoStarted.current) return;
-    if (profile.tier === signupPlan) return; // already active (e.g. webhook beat us)
+    if (hasMaxTrial(profile) || profile.paid_tier === signupPlan) return; // already active (e.g. webhook beat us)
     autoStarted.current = true;
     void handleUpgrade(signupPlan === "Max" ? "max_monthly" : "pro_monthly");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,10 +117,12 @@ function BillingPage() {
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Current plan</p>
             <p className="display text-2xl font-bold">
-              <span className="text-gradient">{current.tier}</span>
+              <span className="text-gradient">{onTrial ? "Max · Free trial" : current.tier}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              {profile?.tier_expires_at
+              {onTrial && profile?.trial_ends_at
+                ? `Full Max access until ${new Date(profile.trial_ends_at).toLocaleString()}`
+                : current.tier !== "Free" && profile?.tier_expires_at
                 ? `Active until ${new Date(profile.tier_expires_at).toLocaleDateString()}`
                 : current.tier === "Free" ? "Free forever — upgrade any time" : "Active"}
             </p>
@@ -129,11 +133,12 @@ function BillingPage() {
             <Loader2 className="size-4 animate-spin" /> Confirming your payment…
           </p>
         ) : (
-          <Badge variant="soft" className="gap-1.5 px-3 py-1"><ShieldCheck className="size-3.5" /> Verified by Paystack</Badge>
+          <Badge variant="soft" className="gap-1.5 px-3 py-1"><ShieldCheck className="size-3.5" /> {onTrial ? "No card needed · No auto-charge" : "Secure payments"}</Badge>
         )}
       </section>
 
-      {signupPlan && !confirming ? (
+      {onTrial ? <p className="text-sm text-muted-foreground">Enjoy every Max feature for three days. {profile?.paid_tier !== "Free" ? `Your ${profile?.paid_tier} subscription continues after your trial.` : "After your trial, you return to Free unless you choose a paid plan. Your saved work stays yours."}</p> : null}
+      {signupPlan && !confirming && !onTrial ? (
         <p className="rounded-xl border border-brand-amber/30 bg-brand-amber/10 px-4 py-3 text-sm">
           Almost there — complete payment to activate your{" "}
           <span className="font-semibold">{signupPlan}</span> plan. If you skip it, your account
@@ -144,16 +149,17 @@ function BillingPage() {
       <div className="stagger grid gap-5 md:grid-cols-3">
         {TIER_ORDER.map((tier) => {
           const plan = TIER_PLANS[tier];
-          const isCurrent = plan.tier === current.tier;
+          const isCurrent = plan.tier === profile?.paid_tier;
           const item = plan.tier === "Max" ? "max_monthly" : "pro_monthly";
           return (
             <Card
               key={tier}
+              data-plan={tier}
               className={`lift flex flex-col ${plan.recommended ? "glow-ring border-transparent shadow-glow md:-translate-y-1" : ""} ${isCurrent ? "ring-1 ring-primary/40" : ""}`}
             >
               <CardHeader className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="display text-xl">{plan.tier}</CardTitle>
+                  <CardTitle className="display flex items-center gap-2 text-xl">{tier === "Max" ? <Crown className="size-5 text-brand-pink" /> : tier === "Pro" ? <Sparkles className="size-5 text-brand-sky" /> : null}{plan.tier}</CardTitle>
                   {isCurrent ? <Badge variant="sky">Your plan</Badge> : plan.recommended ? <Badge><Sparkles className="mr-1 size-3" />Recommended</Badge> : null}
                 </div>
                 <CardDescription>{plan.tagline}</CardDescription>
@@ -181,7 +187,7 @@ function BillingPage() {
                   onClick={() => void handleUpgrade(item)}
                 >
                   {pending === item ? <Loader2 className="size-4 animate-spin" /> : null}
-                  {isCurrent ? "Current plan" : plan.tier === "Free" ? "Free forever" : current.tier !== "Free" ? `Switch to ${plan.tier}` : `Upgrade to ${plan.tier}`}
+                  {isCurrent ? "Current plan" : plan.tier === "Free" ? "Free forever" : onTrial ? `Keep studying with ${plan.tier}` : current.tier !== "Free" ? `Switch to ${plan.tier}` : `Upgrade to ${plan.tier}`}
                 </Button>
               </CardFooter>
             </Card>
@@ -201,8 +207,7 @@ function BillingPage() {
           {[SEMESTER_PASS, MAX_SEMESTER_PASS].map((pass) => {
             const item = pass.tier === "Max" ? "max_semester" : "pro_semester";
             return (
-              <Card key={pass.name} className="lift relative overflow-hidden">
-                <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-brand-amber/15 blur-3xl" />
+              <Card key={pass.name} data-plan={pass.tier} className="lift relative overflow-hidden">
                 <CardHeader className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="display text-xl">{pass.name}</CardTitle>
