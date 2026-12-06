@@ -19,6 +19,6 @@
 - [x] Existing security, payment, recording, transcription, Ask My Notes and pod functionality preserved.
 
 # Trial and plan update
-- [ ] Add secure first-signup three-day Max access and expiry handling.
-- [ ] Update monthly/semester prices in verification, activation and displays.
-- [ ] Polish paid-plan presentation and verify trial, expiry, pricing and layouts.
+- [x] Add secure first-signup three-day Max access and expiry handling; new-account trial readback and blocked client tier/trial changes verified.
+- [x] Update monthly/semester prices in verification, activation and displays: Pro ₦1,500 / Max ₦3,000 monthly; Pro ₦3,600 / Max ₦7,200 for three months.
+- [x] Polish paid-plan presentation; 37 regression tests plus the four-test profile suite pass, automatic build OK, signed-in onboarding/dashboard and 390px/740px/1280px billing layouts checked in all three themes. Live payment-cycle verification remains in the external-access backlog above.

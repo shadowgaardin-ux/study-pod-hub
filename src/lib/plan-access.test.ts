@@ -22,6 +22,14 @@ describe("first-signup trial", () => {
     assert.equal(effectiveTier({ ...profile, trial_ends_at: null }, start), "Free");
     assert.equal(effectiveTier({ ...profile, tier: "Max", tier_expires_at: end }, Date.parse(end)), "Free");
   });
+  it("preserves paid Max access after the free trial ends", () => {
+    const paid = { ...profile, tier: "Max", tier_expires_at: "2027-01-05T09:00:00Z" };
+    assert.equal(effectiveTier(paid, Date.parse(end)), "Max");
+    assert.equal(effectiveTier(paid, Date.parse(paid.tier_expires_at)), "Free");
+  });
+  it("does not grant access from invalid expiry dates", () => {
+    assert.equal(effectiveTier({ tier: "Max", tier_expires_at: "invalid", trial_ends_at: "invalid" }, start), "Free");
+  });
 });
 
 for (const [item, amount, months, display] of [
