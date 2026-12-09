@@ -15,7 +15,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useAuth } from "@/hooks/use-auth";
 import { initials } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { hasMaxTrial } from "@/lib/plan-access";
+import { hasMaxTrial, needsTrialUpgrade } from "@/lib/plan-access";
 
 const NAV = [
   { to: "/dashboard", hash: "", label: "Dashboard", icon: LayoutDashboard, tour: "nav-dashboard" },
@@ -99,7 +99,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               </DropdownMenu>
             </div>
           </header>
-          <main className="mx-auto max-w-[1440px] px-4 pb-28 pt-6 sm:px-8 sm:pt-8 lg:pb-10">{children}</main>
+          <main className="mx-auto max-w-[1440px] px-4 pb-28 pt-6 sm:px-8 sm:pt-8 lg:pb-10">
+            {needsTrialUpgrade(profile) ? (
+              <section role="status" aria-label="Trial ended" data-feature="billing" className="mb-6 flex flex-col gap-4 border-l-4 border-primary bg-accent/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="icon-chip size-10 shrink-0"><Sparkles className="size-5" /></span>
+                  <div className="min-w-0">
+                    <h2 className="text-base font-semibold text-foreground">Your three-day Max trial has ended</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">You’re now on Free. Your saved notes and recordings are safe. Choose Pro, Max or a Semester Pass to keep going with more.</p>
+                  </div>
+                </div>
+                <Button asChild className="shrink-0"><Link to="/billing"><CreditCard className="size-4" />View upgrade plans</Link></Button>
+              </section>
+            ) : null}
+            {children}
+          </main>
         </div>
         <nav className="glass fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-2xl border border-border/70 p-1.5 shadow-lift lg:hidden" aria-label="Mobile navigation">
           {MOBILE_NAV.map(({ to, hash: targetHash, label, icon: Icon, ...item }) => {

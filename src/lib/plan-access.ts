@@ -15,6 +15,12 @@ export function hasMaxTrial(profile: Pick<PlanAccess, "trial_ends_at"> | null, n
   return Boolean(profile?.trial_ends_at && Date.parse(profile.trial_ends_at) > now);
 }
 
+export function needsTrialUpgrade(profile: { trial_ends_at: string | null; paid_tier: Tier } | null, now = Date.now()): boolean {
+  if (!profile?.trial_ends_at || profile.paid_tier !== "Free") return false;
+  const expiry = Date.parse(profile.trial_ends_at);
+  return Number.isFinite(expiry) && expiry <= now;
+}
+
 export function effectiveTier(profile: PlanAccess | null, now = Date.now()): Tier {
   return hasMaxTrial(profile, now) ? "Max" : paidTier(profile, now);
 }

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { effectiveTier } from "./plan-access";
+import { effectiveTier, needsTrialUpgrade } from "./plan-access";
 import { CATALOG, validatePayment } from "./payment-validation";
 import { TIER_PLANS, SEMESTER_PASS, MAX_SEMESTER_PASS } from "./tiers";
 
@@ -29,6 +29,23 @@ describe("first-signup trial", () => {
   });
   it("does not grant access from invalid expiry dates", () => {
     assert.equal(effectiveTier({ tier: "Max", tier_expires_at: "invalid", trial_ends_at: "invalid" }, start), "Free");
+  });
+  it("shows the upgrade reminder when the three-day trial ends, including later logins", () => {
+    const reminderProfile = { trial_ends_at: end, paid_tier: "Free" as const };
+    assert.equal(needsTrialUpgrade(reminderProfile, start), false);
+    assert.equal(needsTrialUpgrade(reminderProfile, Date.parse(end) - 1), false);
+    assert.equal(needsTrialUpgrade(reminderProfile, start + 3 * 24 * 60 * 60 * 1000), true);
+    assert.equal(needsTrialUpgrade(reminderProfile, Date.parse(end) + 24 * 60 * 60 * 1000), true);
+  });
+  it("does not prompt active paid subscribers to upgrade after their trial", () => {
+    for (const paid_tier of ["Pro", "Max"] as const) {
+      assert.equal(needsTrialUpgrade({ trial_ends_at: end, paid_tier }, Date.parse(end)), false);
+    }
+  });
+  it("does not show trial reminders for users without a valid trial", () => {
+    assert.equal(needsTrialUpgrade(null, start), false);
+    assert.equal(needsTrialUpgrade({ trial_ends_at: null, paid_tier: "Free" }, start), false);
+    assert.equal(needsTrialUpgrade({ trial_ends_at: "invalid", paid_tier: "Free" }, start), false);
   });
 });
 
