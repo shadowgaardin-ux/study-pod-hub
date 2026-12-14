@@ -190,12 +190,13 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
               ))}
             </div>
 
+            {notes.isError ? <div role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm"><p>Your notes couldn’t load. Check your connection and try again.</p><Button variant="ghost" size="sm" onClick={() => void notes.refetch()}>Retry loading notes</Button></div> : null}
             <div className="glass flex items-center gap-2 rounded-full border border-border/70 p-1.5 pl-2">
               {notes.isLoading ? (
                 <Skeleton className="h-9 flex-1 rounded-full" />
               ) : (
                 <Select value={noteId} onValueChange={(v) => { setNoteId(v); setResults([]); setAction(null); }}>
-                  <SelectTrigger className="h-9 min-w-0 flex-1 rounded-full border-0 bg-transparent shadow-none focus:ring-0" aria-label="Recording or note">
+                  <SelectTrigger disabled={notes.isError} className="h-9 min-w-0 flex-1 rounded-full border-0 bg-transparent shadow-none focus:ring-0" aria-label="Recording or note">
                     <SelectValue placeholder="Choose a recording or note…" />
                   </SelectTrigger>
                   <SelectContent>

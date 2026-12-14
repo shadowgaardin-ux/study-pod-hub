@@ -61,6 +61,8 @@ function PodsPage() {
             <Skeleton key={i} className="h-40 rounded-xl" />
           ))}
         </div>
+      ) : pods.isError ? (
+        <div role="alert" className="space-y-3 rounded-2xl bg-destructive/10 p-5 text-sm"><p>Your study pods couldn’t load. Check your connection and try again.</p><Button variant="outline" onClick={() => void pods.refetch()}>Retry loading pods</Button></div>
       ) : pods.data?.length ? (
         <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {pods.data.map((pod) => (

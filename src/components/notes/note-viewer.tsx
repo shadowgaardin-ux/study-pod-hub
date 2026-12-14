@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { HelpCircle, KeyRound, List, Loader2, Save, Sparkles } from "lucide-react";
+import { ExternalLink, HelpCircle, KeyRound, List, Loader2, Save, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -70,6 +70,8 @@ export function NoteViewer({
   const [savedSemester, setSavedSemester] = useState<string | null>(null);
   const [savedCourse, setSavedCourse] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [fileError, setFileError] = useState(false);
+  const [fileAttempt, setFileAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [action, setAction] = useState<Action | null>(null);
@@ -91,20 +93,23 @@ export function NoteViewer({
     setResults([]);
     setAction(null);
     setAudioUrl(null);
-    if (!note?.audio_url || !isAudio) return;
+    setFileError(false);
+    if (!note?.audio_url) return;
     let cancelled = false;
     void supabase.storage
       .from("pod-audio")
       .createSignedUrl(note.audio_url, 120)
-      .then(({ data }) => {
-        if (!cancelled && data) setAudioUrl(data.signedUrl);
-      });
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error || !data) setFileError(true);
+        else setAudioUrl(data.signedUrl);
+      }).catch(() => { if (!cancelled) setFileError(true); });
     return () => {
       cancelled = true;
     };
     // Re-run only when a different note is opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [note?.id]);
+  }, [note?.id, fileAttempt]);
 
   async function save() {
     if (!note) return;
@@ -199,14 +204,14 @@ export function NoteViewer({
             </p>
           ) : null}
 
-          {isAudio ? (
+          {note?.audio_url && fileError ? <div role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm"><p>Your file couldn’t load. Check your connection and try again.</p><Button variant="ghost" size="sm" onClick={() => setFileAttempt((attempt) => attempt + 1)}>Retry loading file</Button></div> : isAudio ? (
             audioUrl ? (
               // eslint-disable-next-line jsx-a11y/media-has-caption
-              <audio controls src={audioUrl} className="w-full" />
+              <audio controls src={audioUrl} onError={() => setFileError(true)} className="w-full" />
             ) : (
               <p className="text-sm text-muted-foreground">Loading audio…</p>
             )
-          ) : null}
+          ) : note?.audio_url ? audioUrl ? <Button asChild variant="outline"><a href={audioUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" />Open uploaded resource</a></Button> : <p role="status" className="text-sm text-muted-foreground">Loading resource…</p> : null}
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">

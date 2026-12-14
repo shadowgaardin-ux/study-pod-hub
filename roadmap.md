@@ -1,3 +1,8 @@
+# Application quality refinement
+- [ ] Fix and verify anchored mobile navigation: hidden by default, toggle/outside/Escape dismissal, link navigation and desktop resize.
+- [ ] Check public and signed-in pages at mobile/tablet/desktop sizes; fix confirmed control and file-loading issues.
+- [ ] Run regression tests and preview checks; document external services and flows that cannot be verified here.
+
 # Complete Study Notes UI/UX overhaul
 - [x] Make Soft/Colorful mode distinctly dusky and multi-accent across the app while preserving Light/Dark, then verify signed-in screens and interactions.
 - [x] Simplify dashboard and global navigation; remove duplicate actions, add mobile navigation and history-based back behavior.

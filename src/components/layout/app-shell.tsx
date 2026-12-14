@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { CreditCard, LayoutDashboard, LogOut, Library, Menu, Settings, Sparkles, UserRound, Users } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { StudyNotesBrand } from "@/components/study-notes-brand";
@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/hooks/use-auth";
 import { initials } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const planLabel = hasMaxTrial(profile) ? "Max trial" : `${profile?.tier ?? "Free"} plan`;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hash = useRouterState({ select: (state) => state.location.hash });
+  useEffect(() => setMobileOpen(false), [pathname, hash]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   const currentPage = pathname.startsWith("/pod/") ? "Pod workspace" : pathname === "/settings" ? "Settings" : hash === "library" ? "My Library" : hash === "assistant" ? "AI Assistant" : NAV.find((item) => item.to === pathname && item.hash === hash)?.label ?? "Dashboard";
 
   async function handleSignOut() {
@@ -79,10 +86,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="min-w-0 lg:pl-64">
           <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-3 border-b border-border/70 glass px-4 sm:px-8">
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-5">
-              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                <SheetTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation"><Menu className="size-5" /></Button></SheetTrigger>
-                <SheetContent side="left" className="w-72 bg-sidebar p-0"><SheetTitle className="sr-only">Navigation</SheetTitle><div className="flex h-full flex-col">{brand}{nav}</div></SheetContent>
-              </Sheet>
+              <Popover open={mobileOpen} onOpenChange={setMobileOpen}>
+                <PopoverTrigger asChild><Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Open navigation"><Menu className="size-5" /></Button></PopoverTrigger>
+                {mobileOpen ? <PopoverContent align="start" side="bottom" sideOffset={8} collisionPadding={12} aria-label="Navigation" className="w-72 max-w-[calc(100vw-24px)] overflow-y-auto rounded-2xl bg-sidebar p-0 shadow-lift lg:hidden" style={{ maxHeight: "min(var(--radix-popover-content-available-height), calc(100dvh - 180px))" }}><div className="flex min-h-0 flex-col">{brand}{nav}</div></PopoverContent> : null}
+              </Popover>
               <div className="hidden shrink-0 items-center gap-2 text-sm xl:flex"><span className="text-muted-foreground">Study Notes</span><span className="text-muted-foreground" aria-hidden> / </span><span className="font-semibold">{currentPage}</span></div>
               <div className="min-w-0"><GlobalSearch /></div>
             </div>

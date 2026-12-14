@@ -30,3 +30,4 @@
 - Use StudyPractice and NoteExportMenu in lecture/course views; public share pages call capability RPCs without exposing audio or private file access, so study tools stay scoped and anonymous sharing remains explicit.
 
 - Assign one-time trials only in the signup trigger; protect their expiry on profile writes and resolve paid/trial access through plan-access so expiry never depends solely on browser state.
+- Keep mobile navigation in a controlled, conditionally mounted anchored popover; close on navigation and desktop resize so it never leaks into page content.
