@@ -1,3 +1,8 @@
+# Recording-first AI Assistant
+- [ ] Move recording selection to the top and display the transcript immediately.
+- [ ] Reuse Ask My Notes for selected-note questions and highlight cited transcript sections.
+- [ ] Check desktop/mobile selection, questions, study actions and error handling; run regression checks.
+
 # Application quality refinement
 - [ ] Fix and verify anchored mobile navigation: hidden by default, toggle/outside/Escape dismissal, link navigation and desktop resize.
 - [ ] Check public and signed-in pages at mobile/tablet/desktop sizes; fix confirmed control and file-loading issues.
