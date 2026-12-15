@@ -24,6 +24,7 @@
 - Open signed-in screens with the shared `PageHeader` and style surfaces through shared primitives/utilities (Card, Button, Badge, `icon-chip`, `glow-ring`); page-level one-off styling drifts from the single design language.
 - Onboarding tour state lives in the signed-in user's auth metadata (cross-device) with a per-user localStorage cache; tour targets use `data-tour` attributes with visible-element fallbacks so the sidebar-less mobile layout still works.
 - Render all brand placements through StudyNotesBrand using the approved glass-icon asset pointer and text wordmark; derive the square favicon from the same artwork so navigation and public screens remain consistent.
+- Resolve the shared logo asset against the Lovable hosting origin and fall back to the matching local favicon on image errors; external hosts do not serve Lovable asset paths.
 - Keep recording/upload actions in AudioHub; advance processing status only after storage upload and note insertion succeed, and reuse the existing transcription function and NoteViewer for results.
 - Share quiz progress presentation through PracticeProgress and define companion/appearance/motion styles in the global token stylesheet so lecture and pod practice remain consistent without changing study handlers.
 - Scope Soft theme overrides to `.soft` and use `data-feature` on screens, navigation and portalled tools for accent inheritance; this keeps shared styling consistent without altering Light/Dark or feature logic.
