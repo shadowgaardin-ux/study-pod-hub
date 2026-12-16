@@ -8,7 +8,13 @@ import { askMyNotes, type AskNotesSource } from "@/lib/ai.functions";
 
 type Scope = { noteId: string } | { course: string | null; semester: string | null };
 
-export function AskMyNotes({ scope, label }: { scope: Scope; label: string }) {
+export function AskMyNotes({ scope, label, onSources, onBusyChange, disabled = false }: {
+  scope: Scope;
+  label: string;
+  onSources?: (sources: AskNotesSource[]) => void;
+  onBusyChange?: (busy: boolean) => void;
+  disabled?: boolean;
+}) {
   const ask = useServerFn(askMyNotes);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -17,15 +23,21 @@ export function AskMyNotes({ scope, label }: { scope: Scope; label: string }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (question.trim().length < 2 || busy) return;
+    if (question.trim().length < 2 || busy || disabled) return;
     setBusy(true);
+    onBusyChange?.(true);
     setError(null);
+    setResult(null);
+    onSources?.([]);
     try {
-      setResult(await ask({ data: { question: question.trim(), ...scope } }));
+      const response = await ask({ data: { question: question.trim(), ...scope } });
+      setResult(response);
+      onSources?.(response.sources);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong — try again.");
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -39,13 +51,14 @@ export function AskMyNotes({ scope, label }: { scope: Scope; label: string }) {
           placeholder={label}
           aria-label={label}
           maxLength={1000}
+          disabled={busy || disabled}
           className="h-9"
         />
-        <Button type="submit" size="icon" className="size-9 shrink-0" disabled={busy || question.trim().length < 2} aria-label="Ask">
+        <Button type="submit" size="icon" className="size-9 shrink-0" disabled={busy || disabled || question.trim().length < 2} aria-label="Ask">
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
         </Button>
       </form>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {result ? (
         <div className="space-y-2 text-sm">
           <p className="whitespace-pre-wrap">{result.answer}</p>

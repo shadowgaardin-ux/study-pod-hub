@@ -23,7 +23,7 @@
 - Plan activation uses the service-role RPC when SUPABASE_SERVICE_ROLE_KEY exists, else a proof-gated RPC (hashed PAYMENT_ACTIVATION_SECRET); non-Lovable hosts like Vercel lack the admin key.
 - Open signed-in screens with the shared `PageHeader` and style surfaces through shared primitives/utilities (Card, Button, Badge, `icon-chip`, `glow-ring`); page-level one-off styling drifts from the single design language.
 - Onboarding tour state lives in the signed-in user's auth metadata (cross-device) with a per-user localStorage cache; tour targets use `data-tour` attributes with visible-element fallbacks so the sidebar-less mobile layout still works.
-- Render all brand placements through StudyNotesBrand using the approved glass-icon asset pointer and text wordmark; derive the square favicon from the same artwork so navigation and public screens remain consistent.
+- Render all brand placements through StudyNotesBrand using the exact uploaded logo pointer and display-only theme filters/blending; derive the favicon from the same artwork so its shape stays consistent without modifying the source.
 - Resolve the shared logo asset against the Lovable hosting origin and fall back to the matching local favicon on image errors; external hosts do not serve Lovable asset paths.
 - Keep recording/upload actions in AudioHub; advance processing status only after storage upload and note insertion succeed, and reuse the existing transcription function and NoteViewer for results.
 - Share quiz progress presentation through PracticeProgress and define companion/appearance/motion styles in the global token stylesheet so lecture and pod practice remain consistent without changing study handlers.
@@ -32,3 +32,4 @@
 
 - Assign one-time trials only in the signup trigger; protect their expiry on profile writes and resolve paid/trial access through plan-access so expiry never depends solely on browser state.
 - Keep mobile navigation in a controlled, conditionally mounted anchored popover; close on navigation and desktop resize so it never leaks into page content.
+- Keep assistant selection above an immediately visible transcript; reuse AskMyNotes with a single note ID and map validated source refs through transcriptHighlights so answers and highlights stay scoped to that recording.

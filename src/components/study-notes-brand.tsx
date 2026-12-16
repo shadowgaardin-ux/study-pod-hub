@@ -1,11 +1,11 @@
-import logoAsset from "@/assets/study-notes-glass-mark.png.asset.json";
+import logoAsset from "@/assets/study-notes-logo.png.asset.json";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
 // Asset serving is provided by Lovable, not by external deployments such as Vercel.
 const logoUrl = new URL(logoAsset.url, "https://study-pod-hub.lovable.app").href;
 
-/** Use the approved glass icon and the same wordmark on every branded screen. */
+/** Render the exact uploaded artwork with theme-aware contrast, never redraw it. */
 export function StudyNotesBrand({ className }: { className?: string }) {
   const [useFallback, setUseFallback] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -20,16 +20,16 @@ export function StudyNotesBrand({ className }: { className?: string }) {
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         aria-hidden="true"
-        className="size-10 shrink-0 overflow-hidden rounded-[23%] shadow-sm"
+        className="study-brand-mark size-12 shrink-0 overflow-hidden"
       >
         <img
           ref={imageRef}
-          src={useFallback ? "/favicon.png?v=glass" : logoUrl}
+          src={useFallback ? "/favicon.png?v=exact-logo" : logoUrl}
           alt=""
-          width={840}
-          height={840}
+          width={1865}
+          height={1328}
           fetchPriority="high"
-          className="size-full object-contain"
+          className="size-full scale-[1.65] object-contain"
           onError={() => setUseFallback(true)}
         />
       </span>

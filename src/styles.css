@@ -714,6 +714,10 @@ html:not(.dark) .ai-orb-fibres { filter: brightness(1.3) saturate(1.15); }
 }
 @keyframes plan-flow { to { background-position: 100% 0; } }
 
+/* Display the original navy-backed upload without changing its pixels or shape. */
+.study-brand-mark img { filter: grayscale(1) contrast(1.25) invert(1); mix-blend-mode: multiply; }
+.dark .study-brand-mark img { filter: grayscale(1) contrast(1.25); mix-blend-mode: screen; }
+
 /* The app preference must override animations, including ones added later. */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
   animation-duration: .01ms !important;

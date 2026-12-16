@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { studyAction } from "@/lib/ai.functions";
-import { ArrowUp, HelpCircle, KeyRound, List, Loader2, Sparkles } from "lucide-react";
+import { HelpCircle, KeyRound, List, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AskMyNotes } from "@/components/notes/ask-my-notes";
+import { transcriptHighlights } from "@/lib/transcript-highlights";
 import { supabase } from "@/integrations/supabase/client";
 
 interface SourceNote {
@@ -45,6 +47,8 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
   const [action, setAction] = useState<Action | null>(null);
   const [results, setResults] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [questionBusy, setQuestionBusy] = useState(false);
+  const [citationRefs, setCitationRefs] = useState<string[]>([]);
   const runAi = useServerFn(studyAction);
   const hash = useRouterState({ select: (state) => state.location.hash });
   useEffect(() => {
@@ -67,11 +71,12 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
 
   const note = notes.data?.find((n) => n.id === noteId);
   const source = [note?.summary, note?.transcript].filter(Boolean).join("\n\n");
+  const transcriptParts = note ? transcriptHighlights(note, citationRefs) : [];
 
   async function run(key: Action) {
+    if (!source || busy || questionBusy) return;
     setAction(key);
     setResults([]);
-    if (!source) return;
     setBusy(true);
     try {
       const res = await runAi({ data: { action: key, text: source.slice(0, 60000) } });
@@ -107,7 +112,26 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent data-feature="ai" className="ai-stage flex w-full flex-col gap-0 p-0 sm:max-w-md">
-          <div className="flex justify-center px-6 pt-5">
+          <div className="space-y-3 border-b border-border/40 px-5 pt-5 pb-4 pr-12">
+            <SheetHeader className="text-left">
+              <SheetTitle>AI Assistant</SheetTitle>
+              <SheetDescription>Choose a recording, read its transcript, then ask or create study material.</SheetDescription>
+            </SheetHeader>
+            <label htmlFor="assistant-recording" className="block text-sm font-medium">Choose a recording</label>
+            {notes.isLoading ? <Skeleton className="h-10 w-full rounded-xl" /> : (
+              <Select value={noteId} onValueChange={(v) => { setNoteId(v); setResults([]); setAction(null); setCitationRefs([]); }}>
+                <SelectTrigger id="assistant-recording" disabled={notes.isError || busy || questionBusy} className="w-full min-w-0 rounded-xl bg-card/70" aria-label="Recording or note">
+                  <SelectValue placeholder="Choose a recording or note…" />
+                </SelectTrigger>
+                <SelectContent data-feature="ai">
+                  {(notes.data ?? []).length === 0 ? <div className="px-3 py-2 text-sm text-muted-foreground">No notes yet — record a lecture first.</div> : (notes.data ?? []).map((n) => <SelectItem key={n.id} value={n.id}>{n.title}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
+            {notes.isError ? <div role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm"><p>Your notes couldn’t load. Check your connection and try again.</p><Button variant="ghost" size="sm" onClick={() => void notes.refetch()}>Retry loading notes</Button></div> : null}
+          </div>
+
+          <div className="flex justify-center px-6 pt-4">
             <span className="glass inline-flex items-center gap-2 rounded-full border border-border/60 px-3 py-1.5">
               <span className="relative size-5 overflow-hidden rounded-full bg-gradient-ai" aria-hidden="true" />
               <span className="text-left leading-tight">
@@ -117,23 +141,36 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
             </span>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 pb-4">
-            <div className={`ai-orb mt-6 ${results.length || busy ? "is-small" : ""} ${busy ? "is-thinking" : ""}`} aria-hidden="true">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+            {note ? <section aria-label="Selected recording transcript" className="mt-4 space-y-3 rounded-2xl border border-border/60 bg-card/60 p-4">
+              <h3 className="font-semibold">Transcript</h3>
+              <p className="text-xs text-muted-foreground">{note.title}</p>
+              {note.transcript?.trim() ? <div data-testid="assistant-transcript" className="max-h-64 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed">
+                {transcriptParts.map((part, index) => part.highlighted ? <mark key={index} className="rounded bg-brand-amber/25 text-foreground">{part.text}</mark> : <span key={index}>{part.text}</span>)}
+              </div> : <p className="text-sm text-muted-foreground">This note has no transcript yet. Open it in your library to transcribe the recording.</p>}
+              {citationRefs.length > 0 ? <p className="text-xs text-muted-foreground">Highlighted passages are the source sections used for the answer.</p> : null}
+              {note.summary ? <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">View summary</summary><p className="mt-2 whitespace-pre-wrap">{note.summary}</p></details> : null}
+            </section> : null}
+
+            {note && source ? <div className="mt-4 space-y-2">
+              <h3 className="text-sm font-semibold">Ask about this recording</h3>
+              <AskMyNotes key={note.id} scope={{ noteId: note.id }} label="What did the lecturer say about mitosis?" disabled={busy} onBusyChange={setQuestionBusy} onSources={(sources) => setCitationRefs(sources.filter((s) => s.noteId === note.id).map((s) => s.ref))} />
+            </div> : null}
+
+            <div className={`ai-orb mt-6 ${note || results.length || busy ? "is-small" : ""} ${busy || questionBusy ? "is-thinking" : ""}`} aria-hidden="true">
               <span className="ai-orb-layer ai-orb-glow" />
               <span className="ai-orb-layer ai-orb-fibres" />
               <span className="ai-orb-layer ai-orb-fibres alt" />
               <span className="ai-orb-core" />
             </div>
 
-            <SheetHeader className="mt-5 items-center space-y-1 text-center sm:text-center">
+            {!note ? <div className="mt-5 flex flex-col items-center space-y-1 text-center">
               <p className="text-sm text-muted-foreground">Hi, I'm your study assistant!</p>
-              <SheetTitle className="display text-2xl leading-tight">
+              <h3 className="display text-2xl leading-tight">
                 {busy ? "Thinking it through…" : "How can I help you today?"}
-              </SheetTitle>
-              <SheetDescription className="max-w-xs">
-                {note ? <>Working with <span className="font-medium text-foreground">{note.title}</span></> : "Choose a recording or note below, then pick an action."}
-              </SheetDescription>
-            </SheetHeader>
+              </h3>
+              <p className="max-w-xs text-sm text-muted-foreground">Choose a recording above to get started.</p>
+            </div> : null}
 
             <div className="mt-6 space-y-4">
               {note && !source && (
@@ -161,14 +198,6 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
                 </ul>
               )}
 
-              {note && source ? (
-                <details className="group rounded-2xl border border-border/60 bg-card/40 px-4 py-3 text-sm">
-                  <summary className="cursor-pointer list-none font-medium text-muted-foreground transition-colors hover:text-foreground">
-                    View transcript
-                  </summary>
-                  <div className="mt-3 max-h-56 overflow-y-auto whitespace-pre-wrap text-muted-foreground">{source}</div>
-                </details>
-              ) : null}
             </div>
           </div>
 
@@ -179,7 +208,7 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
                   key={key}
                   type="button"
                   data-active={action === key}
-                  disabled={!note || busy}
+                  disabled={!source || busy || questionBusy}
                   onClick={() => void run(key)}
                   aria-label={label}
                   className="ai-chip inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
@@ -190,34 +219,6 @@ export function AiAssistant({ inline = false, compact = false }: { inline?: bool
               ))}
             </div>
 
-            {notes.isError ? <div role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm"><p>Your notes couldn’t load. Check your connection and try again.</p><Button variant="ghost" size="sm" onClick={() => void notes.refetch()}>Retry loading notes</Button></div> : null}
-            <div className="glass flex items-center gap-2 rounded-full border border-border/70 p-1.5 pl-2">
-              {notes.isLoading ? (
-                <Skeleton className="h-9 flex-1 rounded-full" />
-              ) : (
-                <Select value={noteId} onValueChange={(v) => { setNoteId(v); setResults([]); setAction(null); }}>
-                  <SelectTrigger disabled={notes.isError} className="h-9 min-w-0 flex-1 rounded-full border-0 bg-transparent shadow-none focus:ring-0" aria-label="Recording or note">
-                    <SelectValue placeholder="Choose a recording or note…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(notes.data ?? []).length === 0 ? (
-                      <div className="px-3 py-2 text-sm text-muted-foreground">No notes yet — record a lecture first.</div>
-                    ) : (notes.data ?? []).map((n) => (
-                      <SelectItem key={n.id} value={n.id}>{n.title}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-              <button
-                type="button"
-                onClick={() => void run(action ?? "bullets")}
-                disabled={!source || busy}
-                aria-label={`Run ${ACTIONS.find((a) => a.key === (action ?? "bullets"))?.label.toLowerCase()}`}
-                className="ai-send grid size-10 shrink-0 place-items-center rounded-full bg-gradient-ai text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
-              </button>
-            </div>
           </div>
         </SheetContent>
       </Sheet>
