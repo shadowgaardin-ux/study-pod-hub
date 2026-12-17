@@ -116,6 +116,11 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" className="soft" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3636592800530457"
+          crossOrigin="anonymous"
+        />
         <HeadContent />
       </head>
       <body>
