@@ -9,7 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "shine bg-primary bg-gradient-primary text-primary-foreground shadow-glow motion-safe:hover:-translate-y-px hover:shadow-glow-strong hover:brightness-105",
+        default:
+          "shine bg-primary bg-gradient-primary text-primary-foreground shadow-glow motion-safe:hover:-translate-y-px hover:shadow-glow-strong hover:brightness-105",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-card/70 shadow-sm hover:border-primary/40 hover:bg-accent hover:text-accent-foreground",
@@ -22,6 +23,7 @@ const buttonVariants = cva(
         sm: "h-8 rounded-lg px-3 text-xs",
         lg: "h-11 rounded-xl px-8 text-base",
         icon: "h-9 w-9",
+        "icon-sm": "h-8 w-8",
       },
     },
     defaultVariants: {

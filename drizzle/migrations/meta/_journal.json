@@ -78,6 +78,20 @@
       "when": 1796459103580,
       "tag": "0010_signup_max_trial_and_reduced_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797529387520,
+      "tag": "0011_recording_conversation_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797529405843,
+      "tag": "0012_recording_history_policy_query_efficiency",
+      "breakpoints": true
     }
   ]
 }

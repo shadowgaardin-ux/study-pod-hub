@@ -32,4 +32,4 @@
 
 - Assign one-time trials only in the signup trigger; protect their expiry on profile writes and resolve paid/trial access through plan-access so expiry never depends solely on browser state.
 - Keep mobile navigation in a controlled, conditionally mounted anchored popover; close on navigation and desktop resize so it never leaks into page content.
-- Keep assistant selection above an immediately visible transcript; reuse AskMyNotes with a single note ID and map validated source refs through transcriptHighlights so answers and highlights stay scoped to that recording.
+- Keep the Assistant on its existing surface with one private persisted conversation per user/recording; authorize the note and load history server-side for every Gemini request, and validate citations against that recording only.

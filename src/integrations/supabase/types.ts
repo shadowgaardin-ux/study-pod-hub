@@ -620,6 +620,55 @@ export type Database = {
         }
         Relationships: []
       }
+      recording_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          note_id: string
+          request_id: string
+          role: string
+          sources: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          note_id: string
+          request_id: string
+          role: string
+          sources?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          note_id?: string
+          request_id?: string
+          role?: string
+          sources?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recording_chat_messages_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recording_chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

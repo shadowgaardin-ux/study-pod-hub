@@ -1,7 +1,8 @@
-# Recording-first AI Assistant
-- [ ] Move recording selection to the top and display the transcript immediately.
-- [ ] Reuse Ask My Notes for selected-note questions and highlight cited transcript sections.
-- [ ] Check desktop/mobile selection, questions, study actions and error handling; run regression checks.
+# Conversational AI Assistant
+- [x] Add authenticated selected-recording requests, follow-up context and validated source passages using the existing Gemini provider.
+- [ ] Apply the conversation layout and history choice once confirmed.
+- [ ] Connect chat composer and in-chat study suggestions; verify recording switching, sources, failures and responsive layouts.
+- [ ] Run regression and build checks; live Gemini verification requires a configured key in the checked server.
 
 # Application quality refinement
 - [ ] Fix and verify anchored mobile navigation: hidden by default, toggle/outside/Escape dismissal, link navigation and desktop resize.
