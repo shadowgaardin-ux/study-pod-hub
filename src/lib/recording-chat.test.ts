@@ -98,6 +98,41 @@ describe("recording conversation boundaries", () => {
       /quotation/,
     );
   });
+  it("rejects invented timestamps but keeps timestamps present in the transcript", () => {
+    const { sections } = recordingChatContext(
+      note,
+      recordingChatInput.parse({ noteId: id, question: "When was mitosis discussed?" }),
+    );
+    assert.throws(
+      () =>
+        recordingChatAnswer(sections, {
+          answer: "Mitosis was discussed at 09:45.",
+          covered: true,
+          sources: ["S1.1"],
+        }),
+      /timestamp/,
+    );
+    assert.equal(
+      recordingChatAnswer(sections, {
+        answer: "Mitosis was discussed at 02:10.",
+        covered: true,
+        sources: ["S1.1"],
+      }).sources.length,
+      1,
+    );
+  });
+  it("keeps later transcript sections available instead of silently truncating the recording", () => {
+    const long = {
+      ...note,
+      transcript: "word ".repeat(16000) + "The final section discusses mitosis.",
+    };
+    const { sections } = recordingChatContext(
+      long,
+      recordingChatInput.parse({ noteId: id, question: "What does the final section say?" }),
+    );
+    assert.ok(sections.length > 80);
+    assert.ok(sections.at(-1)?.text.includes("final section"));
+  });
   it("instructs all requests to ground explanations, examples and study actions", () => {
     assert.ok(RECORDING_ONLY_SYSTEM.includes("Never use outside knowledge or another recording"));
     assert.ok(RECORDING_ONLY_SYSTEM.includes("Never invent lecturer statements"));

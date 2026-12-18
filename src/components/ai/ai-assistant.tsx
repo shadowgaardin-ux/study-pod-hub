@@ -105,14 +105,18 @@ function RecordingConversation({ note, userId }: { note: SourceNote; userId: str
     .flatMap((page) => [...page].reverse());
   const hasContent = Boolean(note.transcript?.trim() || note.summary?.trim());
   const canSend = hasContent && history.isSuccess && !mutation.isPending;
-  function send(text: string, requestId = crypto.randomUUID()) {
+  function send(text: string, requestId: string = crypto.randomUUID()) {
     if (!text.trim() || !canSend) return;
     setPending({ text: text.trim(), requestId });
     setDraft("");
     mutation.mutate({ data: { noteId: note.id, question: text.trim(), requestId, history: [] } });
     input.current?.focus();
   }
-  const parts = transcriptHighlights(note, refs);
+  const parts = transcriptHighlights(
+    note,
+    refs,
+    Math.ceil(((note.transcript?.length ?? 0) + (note.summary?.length ?? 0)) / 900) + 2,
+  );
   return (
     <>
       <Conversation
@@ -341,12 +345,12 @@ export function AiAssistant({
   const notes = useQuery({
     queryKey: ["ai-source-notes", user?.id],
     enabled: open && Boolean(user),
-    queryFn: async (): Promise<SourceNote[]> => {
-      const all: SourceNote[] = [];
+    queryFn: async (): Promise<Pick<SourceNote, "id" | "title">[]> => {
+      const all: Pick<SourceNote, "id" | "title">[] = [];
       for (let offset = 0; ;) {
         const { data, error } = await supabase
           .from("notes")
-          .select("id, title, transcript, summary")
+          .select("id, title")
           .order("created_at", { ascending: false })
           .order("id", { ascending: false })
           .range(offset, offset + 99);
@@ -358,7 +362,21 @@ export function AiAssistant({
       return all;
     },
   });
-  const note = notes.data?.find((n) => n.id === noteId);
+  const selectedNote = useQuery({
+    queryKey: ["assistant-recording", user?.id, noteId],
+    enabled: open && Boolean(user && noteId),
+    queryFn: async (): Promise<SourceNote> => {
+      const { data, error } = await supabase
+        .from("notes")
+        .select("id, title, transcript, summary")
+        .eq("id", noteId)
+        .single();
+      if (error || !data) throw new Error("This recording couldn't load. Please try again.");
+      return data;
+    },
+    retry: false,
+  });
+  const note = selectedNote.data;
   return (
     <>
       {compact ? (
@@ -454,7 +472,16 @@ export function AiAssistant({
               </div>
             ) : null}
           </div>
-          {note && user ? (
+          {noteId && selectedNote.isPending ? (
+            <Skeleton className="m-5 h-40 rounded-2xl" />
+          ) : selectedNote.isError ? (
+            <div role="alert" className="p-5 text-sm">
+              <p>{selectedNote.error.message}</p>
+              <Button variant="outline" onClick={() => void selectedNote.refetch()}>
+                Retry loading recording
+              </Button>
+            </div>
+          ) : note && user ? (
             <RecordingConversation key={`${user.id}:${note.id}`} note={note} userId={user.id} />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-8 text-center">

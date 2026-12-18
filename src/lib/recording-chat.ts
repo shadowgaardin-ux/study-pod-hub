@@ -34,7 +34,7 @@ export function recordingChatContext(note: NoteSource, input: RecordingChatInput
     );
   }
   const length = (note.transcript?.length ?? 0) + (note.summary?.length ?? 0);
-  const sections = buildSections([note], 1600, Math.ceil(length / 1600) + 2);
+  const sections = buildSections([note], 900, Math.ceil(length / 900) + 2);
   if (!sections.length)
     throw new Error(
       "This recording has no transcript or study content yet. Transcribe it in your library first.",
@@ -78,6 +78,10 @@ export function recordingChatAnswer(sections: NoteSection[], output: unknown) {
   const quotes = [...parsed.data.answer.matchAll(/[“"]([^“”"\n]{12,})[”"]/g)];
   if (quotes.some((quote) => !sourceText.includes((quote[1] ?? "").replace(/\s+/g, " ")))) {
     throw new Error("The AI couldn't verify a quotation against this recording. Please try again.");
+  }
+  const timestamps = parsed.data.answer.match(/\b(?:\d{1,2}:)?\d{1,2}:\d{2}\b/g) ?? [];
+  if (timestamps.some((timestamp) => !sourceText.includes(timestamp))) {
+    throw new Error("The AI couldn't verify a timestamp against this recording. Please try again.");
   }
   return {
     answer: parsed.data.answer,

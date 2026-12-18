@@ -85,13 +85,11 @@ export const chatWithRecording = createServerFn({ method: "POST" })
       .order("id", { ascending: false })
       .limit(200);
     if (historyError) throw new Error("Couldn't load your conversation. Please try again.");
-    const history = (saved ?? [])
-      .reverse()
-      .map((m) => ({
-        noteId: m.note_id,
-        role: m.role === "user" ? ("user" as const) : ("assistant" as const),
-        content: m.content,
-      }));
+    const history = (saved ?? []).reverse().map((m) => ({
+      noteId: m.note_id,
+      role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+      content: m.content,
+    }));
     const prepared = recordingChatContext(note, { ...data, history });
     if (previous) {
       const refs = z.array(z.object({ ref: z.string() })).safeParse(previous.sources);

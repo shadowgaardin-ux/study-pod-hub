@@ -1,6 +1,6 @@
 # Conversational AI Assistant
 - [x] Add authenticated selected-recording requests, follow-up context and validated source passages using the existing Gemini provider.
-- [ ] Apply the conversation layout and history choice once confirmed.
+- [x] Apply one private conversation per recording, saved across visits and devices as confirmed.
 - [ ] Connect chat composer and in-chat study suggestions; verify recording switching, sources, failures and responsive layouts.
 - [ ] Run regression and build checks; live Gemini verification requires a configured key in the checked server.
 

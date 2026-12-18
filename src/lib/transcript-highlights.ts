@@ -1,7 +1,7 @@
 import { buildSections, type NoteSource } from "./ask-notes";
 
 /** Map validated section refs back to the original transcript, preserving its whitespace. */
-export function transcriptHighlights(note: NoteSource, refs: string[]) {
+export function transcriptHighlights(note: NoteSource, refs: string[], maxSections = 80) {
   const text = note.transcript ?? "";
   const positions: number[] = [];
   let normalized = "";
@@ -16,7 +16,7 @@ export function transcriptHighlights(note: NoteSource, refs: string[]) {
   const offset = summary ? summary.length + 1 : 0;
   const ranges: { start: number; end: number }[] = [];
   let cursor = 0;
-  for (const section of buildSections([note])) {
+  for (const section of buildSections([note], 900, maxSections)) {
     const start = Math.max(0, cursor - offset);
     const end = Math.min(normalized.length, cursor + section.text.length - offset);
     if (refs.includes(section.ref) && end > start) {
