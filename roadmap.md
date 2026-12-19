@@ -1,7 +1,8 @@
-# Conversational AI Assistant
+# Plan limits and conversational AI Assistant
+- [ ] Enforce Free 3 / Pro 10 / Max unlimited pod memberships across creation, invite joins and request approval; verify with isolated test accounts.
 - [x] Add authenticated selected-recording requests, follow-up context and validated source passages using the existing Gemini provider.
 - [x] Apply one private conversation per recording, saved across visits and devices as confirmed.
-- [ ] Connect chat composer and in-chat study suggestions; verify recording switching, sources, failures and responsive layouts.
+- [ ] Finish browser verification of the chat composer, study suggestions, recording switching, source failures and responsive layouts, including anonymous history isolation.
 - [ ] Run regression and build checks; live Gemini verification requires a configured key in the checked server.
 
 # Application quality refinement

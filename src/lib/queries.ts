@@ -75,7 +75,10 @@ export function useUsage(userId: string | undefined) {
     enabled: Boolean(userId),
     queryFn: async () => {
       const [pods, notes, cards, recordings] = await Promise.all([
-        supabase.from("pod_members").select("id", { count: "exact", head: true }),
+        supabase
+          .from("pod_members")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId!),
         supabase
           .from("notes")
           .select("id", { count: "exact", head: true })

@@ -15,7 +15,7 @@
 - Keep dashboard library, recording and assistant sidebar entries as same-page hash navigation; this exposes existing tools without duplicating screens or data flows.
 - Use the shared post-auth destination for completed email and Google sign-ins, so auth redirects remain consistent.
 - Select Nitro's Vercel preset only when VERCEL=1, preserving the existing Lovable deployment target elsewhere.
-- Enforce pod membership, immutable ownership, recording counts and attachment access at the database/storage boundary; browser checks alone are bypassable.
+- Enforce pod membership, plan-based pod allowances, immutable ownership, recording counts and attachment access at the database/storage boundary; browser checks alone are bypassable.
 - Scope recording recovery to its authenticated owner and authorize note/audio pairs before transcription; shared devices and mismatched IDs must not leak private recordings.
 - Shared identity triggers must branch by table before referencing row fields; SQL boolean short-circuiting cannot safely guard fields absent from a record type.
 - Apply verified payments through the service-role-only atomic database function; payment insertion and tier activation must succeed or roll back together.
